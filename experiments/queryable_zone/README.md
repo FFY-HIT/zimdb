@@ -12,7 +12,7 @@ make -C experiments/queryable_zone check
 需要 C++17、ldns、LZ4、Zstd、OpenSSL 和 pthreads。
 使用可选固定版 SIMD parser 时传入 `SIMDZONE_DIR`；版本见 `dependencies.json`。
 三个独立工具 `fingerprint_image.cpp`、`check_text_parity.cpp`、`reencode_image.cpp`
-取自当前完整项目源快照，而不是首次发布时遗留的旧工具版本。
+与当前核心一起收集并独立编译核验；不把工作树换行差异称作算法更新。
 
 合成回归和支持范围见 `../../tests/native/README.md`。
 实际主入口、模板语言、存在位赋值与完整区域装载不可互相替代；
