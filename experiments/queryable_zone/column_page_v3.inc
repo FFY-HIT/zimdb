@@ -1,6 +1,11 @@
 #ifndef ZIMDB_OWNER_RANK_VECTOR
 #define ZIMDB_OWNER_RANK_VECTOR 1
 #endif
+thread_local uint64_t literal_ns_fast_hits=0;
+thread_local uint64_t symbolic_ns_program_groups=0;
+#if ZIMDB_PROGRAM_PAGE_BUDGET
+thread_local uint64_t last_column_v3_raw_bytes=0;
+#endif
 Bytes encode_column_page_v3(const std::vector<Record>&records,bool front,uint32_t flags,NsPoolBuilder*pool){
     (void)flags;
 #if ZIMDB_OWNER_RANK_VECTOR
@@ -20,10 +25,35 @@ Bytes encode_column_page_v3(const std::vector<Record>&records,bool front,uint32_
         if(front)while(common<key.size()&&common<previous.size()&&key[common]==previous[common])++common;
         put_varint(names,common);put_varint(names,key.size()-common);names.insert(names.end(),key.begin()+common,key.end());previous=key;
         std::vector<Record>ns,literal;
+        uint32_t shared=0;bool quick=false,program=false;
+        for(size_t i=first;i<last;++i)if(records[i].load_ns_id!=UINT32_MAX){
+            require(flags&kCompactKeyFlag,"symbolic NS programs require compact owner keys");
+            require(!program&&pool&&records[i].type==2&&records[i].load_ns_members,"invalid owner program");
+            const auto&entry=pool->frozen_entry(records[i].load_ns_id);require(!entry.empty()&&entry[0]=='S',"symbolic NS namespace");size_t p=1;
+            require(get_varint(reinterpret_cast<const uint8_t*>(entry.data()),entry.size(),p)==records[i].load_ns_members,"symbolic NS definition cardinality mismatch");
+            const auto&statistics=pool->program_statistics(records[i].load_ns_id);require(statistics.members==records[i].load_ns_members&&statistics.occurrences==records[i].load_ns_occurrences&&pool->program_estimate(records[i].load_ns_id,key)==records[i].load_ns_estimate,"symbolic NS metadata mismatch");
+            shared=records[i].load_ns_id;program=quick=true;++symbolic_ns_program_groups;
+        }
+        if(program)for(size_t i=first;i<last;++i)require(records[i].type!=2||records[i].load_ns_id==shared,"mixed explicit and symbolic NS owner");
 #if ZIMDB_GROUP_NS_CONTEXT
         std::string relative;bool relative_ready=false;
 #endif
+#if ZIMDB_LITERAL_NS_FASTPATH
+        if(pool&&!program){bool has_ns=false;
+#if ZIMDB_RULE_ALGEBRA
+            bool abstract_ns=false;for(size_t i=first;i<last;++i)abstract_ns|=records[i].load_ns_template;
+            if(!abstract_ns)
+#endif
+            for(size_t i=first;i<last;++i)if(records[i].type==2){has_ns=true;break;}
+            if(has_ns){std::string candidate_relative=owner_from_key(key,std::string(1,'\0'),flags);candidate_relative.pop_back();quick=pool->literal_ns_group(records,first,last,candidate_relative,shared);
+#if ZIMDB_GROUP_NS_CONTEXT
+                relative=std::move(candidate_relative);relative_ready=true;
+#endif
+            }}
+        if(quick&&!program)++literal_ns_fast_hits;
+#endif
         for(size_t i=first;i<last;++i){
+            if(quick&&records[i].type==2)continue;
 #if ZIMDB_GROUP_NS_CONTEXT
             const auto&source=records[i];Record r;
             r.type=source.type;r.klass=source.klass;r.ttl=source.ttl;r.multiplicity=source.multiplicity;
@@ -31,6 +61,9 @@ Bytes encode_column_page_v3(const std::vector<Record>&records,bool front,uint32_
             Record r=records[i];
 #endif
             if(r.type==2){
+#if ZIMDB_RULE_ALGEBRA
+                if(records[i].load_ns_template){r.rdata=records[i].rdata;ns.push_back(std::move(r));continue;}
+#endif
 #if ZIMDB_GROUP_NS_CONTEXT
                 if(!relative_ready){relative=owner_from_key(key,std::string(1,'\0'),flags);relative.pop_back();relative_ready=true;}
                 r.rdata=ns_target_template_relative(relative,source.rdata);
@@ -47,7 +80,7 @@ Bytes encode_column_page_v3(const std::vector<Record>&records,bool front,uint32_
                 literal.push_back(std::move(r));
             }
         }
-        uint32_t shared=0;bool pooled=!ns.empty()&&pool&&pool->intern_tagged(rr_definition(ns),shared,'S');
+        bool pooled=quick||(!ns.empty()&&pool&&pool->intern_tagged(rr_definition(ns),shared,'S'));
         put_varint(refs,pooled?static_cast<uint64_t>(shared)+1:0);
 #if ZIMDB_GROUP_NS_CONTEXT
         if(!pooled)literal.insert(literal.end(),std::make_move_iterator(ns.begin()),std::make_move_iterator(ns.end()));
@@ -115,19 +148,22 @@ Bytes encode_column_page_v3(const std::vector<Record>&records,bool front,uint32_
             }else residual.insert(residual.end(),r.rdata.begin(),r.rdata.end());
         }
     }
-    Bytes out;put32(out,0x334c435aU);put32(out,records.size());put32(out,groups);put32(out,definitions.size());
+    Bytes out;put32(out,0x334c435aU);put32(out,logical_record_count(records));put32(out,groups);put32(out,definitions.size());
     std::array<Bytes,5>encoded;std::array<uint32_t,5>codecs{};uint64_t total=0;
     for(size_t i=0;i<streams.size();++i){
         total+=streams[i].size();
         if(i!=4&&!streams[i].empty()){
             encoded[i].resize(ZSTD_compressBound(streams[i].size()));
-            size_t n=ZSTD_compress(encoded[i].data(),encoded[i].size(),streams[i].data(),streams[i].size(),3);
+            size_t n=independent_zstd_compress(encoded[i].data(),encoded[i].size(),streams[i].data(),streams[i].size(),3);
             require(!ZSTD_isError(n),"column compression failed");encoded[i].resize(n);
             if(n<streams[i].size())codecs[i]=2;
         }
         if(!codecs[i])encoded[i]=streams[i];
         put32(out,streams[i].size());put32(out,encoded[i].size());put32(out,codecs[i]);put64(out,checksum(streams[i].data(),streams[i].size()));
     }
+#if ZIMDB_PROGRAM_PAGE_BUDGET
+    last_column_v3_raw_bytes=116+total;
+#endif
     require(total<=kMaxPage,"column decoded streams exceed page bound");
     for(const auto&part:encoded)out.insert(out.end(),part.begin(),part.end());
     require(out.size()<=kMaxPage,"column container exceeds page bound");return out;
@@ -217,7 +253,7 @@ std::vector<Record> decode_column_page_v3(const Bytes&container,bool front,uint3
     for(uint32_t i=0;i<groups;++i){const std::string&key=owner_keys[i];
         uint64_t shared=get_varint(refs.data(),refs.size(),fp),literal=get_varint(refs.data(),refs.size(),fp);
         require(shared||literal,"empty column owner");std::vector<Record>values;
-        if(shared){require(pool&&shared-1<=UINT32_MAX,"invalid column pool reference");values=ns_definition_v2(pool->lookup(shared-1));}
+        if(shared){require(pool&&shared-1<=UINT32_MAX,"invalid column pool reference");values=pool->definition_v2(shared-1);}
         if(literal){require(literal-1<definitions.size(),"column literal reference out of range");const auto&more=definitions[literal-1];values.insert(values.end(),more.begin(),more.end());}
         for(auto&r:values)if(r.type==2)r.rdata=ns_target_expand(key,r.rdata,flags);
         std::sort(values.begin(),values.end(),[](const Record&a,const Record&b){

@@ -8,7 +8,7 @@ PreparedColumnPage prepare_column_page(const std::vector<Record>&records,uint32_
     result.bytes=encode_page(records,flags&kPoolFlag,flags&kFrontFlag,flags,pool);
     auto&entry=result.descriptor;
     require(result.bytes.size()<=kMaxPage&&records.front().key.size()<=kMaxKey,"parallel page bound");
-    entry.encoded_size=entry.decoded_size=result.bytes.size();entry.record_count=records.size();
+    entry.encoded_size=entry.decoded_size=result.bytes.size();entry.record_count=logical_record_count(records);
     entry.first_key_length=records.front().key.size();entry.codec=0;
     entry.checksum=checksum(result.bytes.data(),result.bytes.size());
     std::memcpy(entry.first_key,records.front().key.data(),entry.first_key_length);

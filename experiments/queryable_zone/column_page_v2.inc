@@ -59,6 +59,102 @@ std::vector<Record> ns_definition_v2(const std::string&blob){
     require(!blob.empty()&&blob[0]=='S',"invalid NS template-set pool entry");
     return ns_definition(blob.substr(1));
 }
+uint64_t NsPoolBuilder::literal_hash(const std::vector<Record>&records,size_t first,size_t last){
+    uint64_t hash=14695981039346656037ULL;
+    for(size_t i=first;i<last;++i){const auto&r=records[i];if(r.type!=2)continue;
+#if ZIMDB_WORD_HASH
+        uint64_t value=std::hash<std::string_view>{}(r.rdata);value^=uint64_t(r.type)|(uint64_t(r.klass)<<16)|(uint64_t(r.ttl)<<32);value^=r.multiplicity*0x9e3779b97f4a7c15ULL;
+        hash^=value+0x9e3779b97f4a7c15ULL+(hash<<6)+(hash>>2);
+#else
+        uint64_t fields[3]{uint64_t(r.type)|(uint64_t(r.klass)<<16)|(uint64_t(r.ttl)<<32),r.multiplicity,r.rdata.size()};
+        hash=checksum_continue(hash,reinterpret_cast<const uint8_t*>(fields),sizeof(fields));hash=checksum_continue(hash,reinterpret_cast<const uint8_t*>(r.rdata.data()),r.rdata.size());
+#endif
+    }
+#if ZIMDB_POOL_FINGERPRINT_BITS < 64
+    hash&=(uint64_t{1}<<ZIMDB_POOL_FINGERPRINT_BITS)-1;
+#endif
+    return hash;
+}
+void NsPoolBuilder::prepare_literal_groups(){
+#if ZIMDB_LITERAL_NS_FASTPATH
+    require(sealed_,"literal inverse index needs immutable pool");if(literals_prepared_)return;literals_prepared_=true;size_t used=0;
+    for(uint32_t id=0;id<entries_.size()&&literal_groups_.size()<32768;++id){const auto&entry=entries_[id];if(entry.empty()||entry[0]!='S')continue;
+        auto rows=ns_definition_v2(entry);bool literal=true;size_t bytes=sizeof(LiteralGroup)+rows.capacity()*sizeof(Record);
+        for(auto&r:rows){if(r.type!=2||r.rdata.empty()||r.rdata[0]!='L'){literal=false;break;}r.rdata.erase(0,1);bytes+=r.rdata.capacity()+r.key.capacity();}
+        if(!literal||bytes>16*1024*1024-used)continue;used+=bytes;uint64_t hash=literal_hash(rows,0,rows.size());literal_ids_.emplace(hash,literal_groups_.size());literal_groups_.push_back({id,std::move(rows)});
+    }
+#endif
+}
+void NsPoolBuilder::prepare_program_statistics(){
+    require(sealed_,"NS program statistics need immutable pool");program_statistics_.assign(entries_.size(),{});
+    for(uint32_t id=0;id<entries_.size();++id){if(entries_[id].empty()||entries_[id][0]!='S')continue;auto rows=ns_definition_v2(entries_[id]);auto&s=program_statistics_[id];s.members=rows.size();
+        for(const auto&r:rows){require(r.type==2&&!r.rdata.empty()&&r.multiplicity<=UINT64_MAX-s.occurrences,"invalid NS program member");s.occurrences+=r.multiplicity;
+            if(r.rdata[0]=='L')s.fixed_target_bytes+=r.rdata.size()-1;
+            else{require(r.rdata[0]=='R',"invalid NS program template");size_t p=1;uint64_t prefix=get_varint(reinterpret_cast<const uint8_t*>(r.rdata.data()),r.rdata.size(),p);require(prefix<=r.rdata.size()-p,"NS program prefix bound");s.fixed_target_bytes+=r.rdata.size()-p;++s.relative_targets;}
+        }
+    }
+}
+bool NsPoolBuilder::literal_ns_group(const std::vector<Record>&records,size_t first,size_t last,const std::string&relative,uint32_t&id)const{
+#if ZIMDB_LITERAL_NS_FASTPATH
+    if(!sealed_||literal_groups_.empty())return false;size_t count=0;
+    for(size_t i=first;i<last;++i)if(records[i].type==2){++count;if(!relative.empty()&&records[i].rdata.find(relative)!=std::string::npos)return false;}
+    if(!count)return false;uint64_t hash=literal_hash(records,first,last);const auto&index=literal_ids_;auto candidates=index.equal_range(hash);
+    for(auto it=candidates.first;it!=candidates.second;++it){const auto&group=literal_groups_[it->second];if(group.rows.size()!=count)continue;size_t j=0;bool equal=true;
+        for(size_t i=first;i<last;++i)if(records[i].type==2){const auto&a=records[i];const auto&b=group.rows[j++];if(a.type!=b.type||a.klass!=b.klass||a.ttl!=b.ttl||a.multiplicity!=b.multiplicity||a.rdata!=b.rdata){equal=false;break;}}
+        if(equal){id=group.id;return true;}
+    }
+#else
+    (void)records;(void)first;(void)last;(void)relative;(void)id;
+#endif
+    return false;
+}
+bool NsPoolBuilder::literal_ns_bodies(const std::vector<BodyOccurrence>&rows,const std::string&key,uint32_t flags,uint32_t&id)const{
+#if ZIMDB_LITERAL_NS_FASTPATH
+    if(!sealed_||literal_groups_.empty())return false;uint64_t hash=14695981039346656037ULL;size_t count=0;
+    for(const auto&r:rows){const auto*h=reinterpret_cast<const uint8_t*>(r.body.data());require(r.body.size()>=10,"short borrowed body");
+        if(h[0]||h[1]!=2)continue;++count;uint16_t klass=(h[2]<<8)|h[3];uint32_t ttl=(uint32_t(h[4])<<24)|(uint32_t(h[5])<<16)|(uint32_t(h[6])<<8)|h[7];std::string_view target=r.body.substr(10);
+#if ZIMDB_WORD_HASH
+        uint64_t value=std::hash<std::string_view>{}(target);value^=uint64_t(2)|(uint64_t(klass)<<16)|(uint64_t(ttl)<<32);value^=r.multiplicity*0x9e3779b97f4a7c15ULL;hash^=value+0x9e3779b97f4a7c15ULL+(hash<<6)+(hash>>2);
+#else
+        uint64_t fields[3]{uint64_t(2)|(uint64_t(klass)<<16)|(uint64_t(ttl)<<32),r.multiplicity,target.size()};hash=checksum_continue(hash,reinterpret_cast<const uint8_t*>(fields),sizeof(fields));hash=checksum_continue(hash,reinterpret_cast<const uint8_t*>(target.data()),target.size());
+#endif
+    }
+    if(!count)return false;
+#if ZIMDB_POOL_FINGERPRINT_BITS < 64
+    hash&=(uint64_t{1}<<ZIMDB_POOL_FINGERPRINT_BITS)-1;
+#endif
+    const auto&index=literal_ids_;auto candidates=index.equal_range(hash);bool relative_ready=false;std::string relative;
+    for(auto it=candidates.first;it!=candidates.second;++it){const auto&group=literal_groups_[it->second];if(group.rows.size()!=count)continue;size_t j=0;bool equal=true;
+        for(const auto&r:rows){const auto*h=reinterpret_cast<const uint8_t*>(r.body.data());if(h[0]||h[1]!=2)continue;const auto&b=group.rows[j++];uint16_t klass=(h[2]<<8)|h[3];uint32_t ttl=(uint32_t(h[4])<<24)|(uint32_t(h[5])<<16)|(uint32_t(h[6])<<8)|h[7];
+            if(klass!=b.klass||ttl!=b.ttl||r.multiplicity!=b.multiplicity||r.body.substr(10)!=b.rdata){equal=false;break;}}
+        if(!equal)continue;if(!relative_ready){relative=owner_from_key(key,std::string(1,'\0'),flags);relative.pop_back();relative_ready=true;}
+        // A raw prototype is not the templated identity when an owner-relative
+        // occurrence would be selected by the canonical template algorithm.
+        bool literal=true;for(const auto&r:rows){const auto*h=reinterpret_cast<const uint8_t*>(r.body.data());if(!h[0]&&h[1]==2&&!relative.empty()&&r.body.substr(10).find(relative)!=std::string_view::npos){literal=false;break;}}
+        if(literal){id=group.id;return true;}
+    }
+#else
+    (void)rows;(void)key;(void)flags;(void)id;
+#endif
+    return false;
+}
+std::vector<Record> NsPoolReader::definition_v2(uint32_t id)const{
+    require(id<meta_.entries,"NS definition ID out of range");
+#if ZIMDB_NS_DEFINITION_MEMO
+    auto&cached=definitions_[id%definitions_.size()];
+    if(cached.id==id){++definition_memo_hits;if(capture_)capture_->remember_existing(id,cached.encoded);return cached.rows;}
+    ++definition_memo_misses;std::string encoded=lookup(id);auto rows=ns_definition_v2(encoded);
+    constexpr size_t budget=512*1024;size_t bytes=sizeof(DefinitionMemo)+encoded.capacity()+rows.capacity()*sizeof(Record);
+    for(const auto&r:rows)bytes+=r.key.capacity()+r.rdata.capacity();
+    auto evict=[&](DefinitionMemo&entry){definition_bytes_-=entry.bytes;entry=DefinitionMemo{};};
+    evict(cached);
+    if(bytes<=budget){while(definition_bytes_+bytes>budget)evict(definitions_[eviction_++%definitions_.size()]);
+        cached.id=id;cached.bytes=bytes;cached.encoded=std::move(encoded);cached.rows=std::move(rows);definition_bytes_+=bytes;return cached.rows;}
+    return rows;
+#else
+    return ns_definition_v2(lookup(id));
+#endif
+}
 Bytes encode_column_page_v2(const std::vector<Record>&records,bool front,uint32_t flags,NsPoolBuilder*pool){
     (void)flags;
     std::array<Bytes,5>streams;auto&names=streams[0];auto&refs=streams[1];auto&meta=streams[2];
@@ -147,7 +243,7 @@ Bytes encode_column_page_v2(const std::vector<Record>&records,bool front,uint32_
         total+=streams[i].size();
         if(i!=4&&!streams[i].empty()){
             encoded[i].resize(ZSTD_compressBound(streams[i].size()));
-            size_t n=ZSTD_compress(encoded[i].data(),encoded[i].size(),streams[i].data(),streams[i].size(),3);
+            size_t n=independent_zstd_compress(encoded[i].data(),encoded[i].size(),streams[i].data(),streams[i].size(),3);
             require(!ZSTD_isError(n),"column compression failed");encoded[i].resize(n);
             if(n<streams[i].size())codecs[i]=2;
         }
@@ -220,7 +316,7 @@ std::vector<Record> decode_column_page_v2(const Bytes&container,bool front,uint3
         require(!i||byte_less(previous,key),"unsorted column owners");
         uint64_t shared=get_varint(refs.data(),refs.size(),fp),literal=get_varint(refs.data(),refs.size(),fp);
         require(shared||literal,"empty column owner");std::vector<Record>values;
-        if(shared){require(pool&&shared-1<=UINT32_MAX,"invalid column pool reference");values=ns_definition_v2(pool->lookup(shared-1));}
+        if(shared){require(pool&&shared-1<=UINT32_MAX,"invalid column pool reference");values=pool->definition_v2(shared-1);}
         if(literal){require(literal-1<definitions.size(),"column literal reference out of range");const auto&more=definitions[literal-1];values.insert(values.end(),more.begin(),more.end());}
         for(auto&r:values)if(r.type==2)r.rdata=ns_target_expand(key,r.rdata,flags);
         std::sort(values.begin(),values.end(),[](const Record&a,const Record&b){

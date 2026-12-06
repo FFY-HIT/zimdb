@@ -1,0 +1,154 @@
+{
+  "snapshot": "ferret-repair-014",
+  "source_date": "2026-12-06",
+  "files": [
+    {
+      "source": "ferret_backend_013/zr_bridge.cpp",
+      "destination": "bridge/zr_bridge.cpp",
+      "source_sha256": "fbcb8f279d3eedd7d480022244fa516f60337c54dbdfc05fa8092f5b5e08eb18",
+      "packaged_sha256": "3ebfe972d41166121a5fabc04f335f10c250af2c76132eb9a65d5876e4dfa311",
+      "packaging_change": true
+    },
+    {
+      "source": "ferret_repair_014/zr_bridge.h",
+      "destination": "bridge/zr_bridge.h",
+      "source_sha256": "0bd18ff0f184dafb68c02c362e03f28642493d020cdb5135df6492bb291e88a6",
+      "packaged_sha256": "0bd18ff0f184dafb68c02c362e03f28642493d020cdb5135df6492bb291e88a6",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/pdns_zimcurrent.cc",
+      "destination": "powerdns/pdns_zimcurrent.cc",
+      "source_sha256": "eed74422beb30622a459e95fcd60feb292e1b495a622ccf52e0f3e82ca16d7e9",
+      "packaged_sha256": "eed74422beb30622a459e95fcd60feb292e1b495a622ccf52e0f3e82ca16d7e9",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/zimcurrent.go",
+      "destination": "dnsrocks/zimcurrent.go",
+      "source_sha256": "bff52fa1803b130c48b4380243fa88b23f1b7b94440af3d7ff727c7a703e63c0",
+      "packaged_sha256": "2505571fddf4c7f85d9f383cff47e056bcb7cda381c1249b46c45ad77fe21ba8",
+      "packaging_change": true
+    },
+    {
+      "source": "ferret_repair_014/bind_current/bind_src/current_bind_reader.c",
+      "destination": "bind/src/current_bind_reader.c",
+      "source_sha256": "b19b6b26ee75c9c69ca22d74fd044142cecab3595f93e8623050b8ce1813d3dc",
+      "packaged_sha256": "b19b6b26ee75c9c69ca22d74fd044142cecab3595f93e8623050b8ce1813d3dc",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/bind_current/bind_src/db.c",
+      "destination": "bind/src/db.c",
+      "source_sha256": "bfb9665b84eaeb5a29fd385afc7c8cfd71eafa4da15da781fef05b7e75aebc5b",
+      "packaged_sha256": "bfb9665b84eaeb5a29fd385afc7c8cfd71eafa4da15da781fef05b7e75aebc5b",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/bind_current/bind_src/driver.c",
+      "destination": "bind/src/driver.c",
+      "source_sha256": "091d1d597978a33ead29264f5261b03db40149126381f658266772b01e13a14d",
+      "packaged_sha256": "091d1d597978a33ead29264f5261b03db40149126381f658266772b01e13a14d",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/bind_current/bind_src/instance.c",
+      "destination": "bind/src/instance.c",
+      "source_sha256": "b4927f5fd0ed47184b0c9b38a4fd9dab8bdc429df2a43acc7637fa454dbc1523",
+      "packaged_sha256": "b4927f5fd0ed47184b0c9b38a4fd9dab8bdc429df2a43acc7637fa454dbc1523",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/bind_current/bind_src/log.c",
+      "destination": "bind/src/log.c",
+      "source_sha256": "f318bd1b2d7019b993dde74fa4e9c97b665c4a1156e3c5821ce7811995d80b72",
+      "packaged_sha256": "f318bd1b2d7019b993dde74fa4e9c97b665c4a1156e3c5821ce7811995d80b72",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/bind_current/bind_src/zone.c",
+      "destination": "bind/src/zone.c",
+      "source_sha256": "aebdb56138a9d119d4afc97e6590a5b2db36b5aa36c18ef0fbff21a6b0004d8b",
+      "packaged_sha256": "aebdb56138a9d119d4afc97e6590a5b2db36b5aa36c18ef0fbff21a6b0004d8b",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/bind_current/bind_include/bogi23_dig.h",
+      "destination": "bind/include/bogi23_dig.h",
+      "source_sha256": "4478d23de20667b9b252ad6c5f987f8af76f32e547c31b937d0a69a3382d6d31",
+      "packaged_sha256": "4478d23de20667b9b252ad6c5f987f8af76f32e547c31b937d0a69a3382d6d31",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/bind_current/bind_include/bogi23_export.h",
+      "destination": "bind/include/bogi23_export.h",
+      "source_sha256": "248f8edb393de6059ec4c8df2e961a6d3751bf6bddec949f170b81c0889ca110",
+      "packaged_sha256": "248f8edb393de6059ec4c8df2e961a6d3751bf6bddec949f170b81c0889ca110",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/bind_current/bind_include/bogi23_reader.h",
+      "destination": "bind/include/bogi23_reader.h",
+      "source_sha256": "fe928bcf20fc9744ae1570d5f2513fae804d8d4f3f53fe08b1b086cef588be9c",
+      "packaged_sha256": "fe928bcf20fc9744ae1570d5f2513fae804d8d4f3f53fe08b1b086cef588be9c",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/bind_current/bind_include/db.h",
+      "destination": "bind/include/db.h",
+      "source_sha256": "fffb98f1d69ec0291dfa32b1454c6a944e57b92b205880716790fd7b12ee0a2b",
+      "packaged_sha256": "fffb98f1d69ec0291dfa32b1454c6a944e57b92b205880716790fd7b12ee0a2b",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/bind_current/bind_include/instance.h",
+      "destination": "bind/include/instance.h",
+      "source_sha256": "19c432a17df3010b5195b910fec2c4ec4e88841b9dbbea7557a6170e6edf56db",
+      "packaged_sha256": "19c432a17df3010b5195b910fec2c4ec4e88841b9dbbea7557a6170e6edf56db",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/bind_current/bind_include/log.h",
+      "destination": "bind/include/log.h",
+      "source_sha256": "60b6d3c5936d33ed92e3900bb59949d7a4a592ca54c85cc64411c37e271994bf",
+      "packaged_sha256": "60b6d3c5936d33ed92e3900bb59949d7a4a592ca54c85cc64411c37e271994bf",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/bind_current/bind_include/util.h",
+      "destination": "bind/include/util.h",
+      "source_sha256": "4783fdf8e10895298362497bf193684e8b7a8b7a72a35c7a5a2e4e05e3ebcf3f",
+      "packaged_sha256": "4783fdf8e10895298362497bf193684e8b7a8b7a72a35c7a5a2e4e05e3ebcf3f",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/bind_current/bind_include/zone.h",
+      "destination": "bind/include/zone.h",
+      "source_sha256": "36d834ac305c323b6619d07f3a68ffa85747bc5015805e3a603d7936b2172647",
+      "packaged_sha256": "36d834ac305c323b6619d07f3a68ffa85747bc5015805e3a603d7936b2172647",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/bind_current/bind_include/zr_bridge.h",
+      "destination": "bind/include/zr_bridge.h",
+      "source_sha256": "0bd18ff0f184dafb68c02c362e03f28642493d020cdb5135df6492bb291e88a6",
+      "packaged_sha256": "0bd18ff0f184dafb68c02c362e03f28642493d020cdb5135df6492bb291e88a6",
+      "packaging_change": false
+    },
+    {
+      "source": "ferret_repair_014/load_adapter.py",
+      "destination": "load_adapter.py",
+      "source_sha256": "a886bdc7693e245e0a9fd4ed248bf9f8a8c6a20dced52b5d737234c7dbcb3996",
+      "packaged_sha256": "fbaba8adc5256829627c7435740b59849ad7c1401c6e4354e8fa7b927cacf036",
+      "packaging_change": true
+    },
+    {
+      "source": "ferret_repair_014/repair_support.py",
+      "destination": "import_support.py",
+      "source_sha256": "ceb05f8fb03ffa3888d5a9fad57511f8c6839c90ee6e09ff4c4a14ce4dd64859",
+      "packaged_sha256": "be3ff0449201e8f947f3a24e9a8c91101ae9abbe2ea7b2eb4fab707bf8de8bc9",
+      "packaging_change": "Extract sha, command, source_records only; omit fixed paths and server harness."
+    }
+  ],
+  "scope": "Repaired read-only host adapters and shared native bridge. Original bytes retained except documented build-location portability changes."
+}

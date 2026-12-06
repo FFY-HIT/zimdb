@@ -1,5 +1,27 @@
 # ZimDB
 
+## 最新代码快照：2026-12-06
+
+本次更新发布当前 ZIMDNS1 核心、压缩选择原型及 BIND / PowerDNS /
+DNSrocks 的修复后后端适配代码。旧工具链继续保留，不重写 Git 历史。
+
+| 内容 | 入口 |
+|---|---|
+| 当前原生核心、规则增量编译、在线共享更新 | [experiments/queryable_zone](experiments/queryable_zone) |
+| 联合共享选择的 Python 原型 | [experiments/joint_selection](experiments/joint_selection) |
+| 三个宿主的当前后端适配代码及共享 C ABI | [adapters/zimcurrent](adapters/zimcurrent) |
+| 原生核心局部回归 | [tests/native](tests/native) |
+| 抽象算法引理的有限检查 | [tests/theory](tests/theory) |
+
+各目录的构建说明与测试入口以该目录 README/Makefile 为准。当前代码的来源、
+验证范围和限制见 [快照说明](docs/CODE_SNAPSHOT_20261206.md)。
+
+本仓库不包含 CZDS 原始区域文件、COM 映像、数据库产物、云服务器凭据或完整实验档案。
+联合共享选择原型不等于默认构建路径；规则增量编译不等于完整区域首次装载；
+后端有限回归不构成对所有 DNS 查询的普遍正确性证明。
+
+以下原有 COM 数字来自此前的固定实验，**不是本次代码发布重新测得的结果**。
+
 ZimDB 将 DNS 区域文件构造成支持名称状态、ENT、closest encloser、通配来源、zone cut 和 RRset 查询的紧凑映像。
 
 当前原生路径采用 ZIMDNS1 格式，提供有界工作空间构造、上下文 NS 模板、分块共享池、NSEC3 局部引用和世代更新。DNSRocks 集成提供该格式的权威查询服务。

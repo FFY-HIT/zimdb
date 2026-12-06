@@ -159,6 +159,18 @@ def run_update(binary, image, native_delta, generation, work, stats, current, lo
 
 
 def assert_current(current, generation):
+    # Current native builds may publish a registered hard-link alias of the
+    # immutable generation descriptor instead of writing a second text pointer.
+    with current.open('rb') as stream:
+        magic = stream.read(8)
+    if magic == b'ZIMGEN1\0':
+        marker = current.with_name(current.name + '.zimdb-current-alias')
+        expected = ('ZIMCUR1\n' + current.name + '\n').encode('utf-8')
+        if not marker.is_file() or marker.read_bytes() != expected:
+            raise AssertionError('CURRENT generation alias lacks its role registration')
+        if not current.samefile(generation):
+            raise AssertionError('CURRENT alias is not the requested generation inode')
+        return
     lines = current.read_text(encoding='utf-8').splitlines()
     if len(lines) != 1 or Path(lines[0]).is_absolute():
         raise AssertionError('CURRENT must contain one relative generation path')

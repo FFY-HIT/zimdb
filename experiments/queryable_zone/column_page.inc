@@ -64,7 +64,7 @@ Bytes encode_column_page(const std::vector<Record>&records,bool front,uint32_t f
         total+=streams[i].size();
         if(i!=4&&!streams[i].empty()){
             encoded[i].resize(ZSTD_compressBound(streams[i].size()));
-            size_t n=ZSTD_compress(encoded[i].data(),encoded[i].size(),streams[i].data(),streams[i].size(),3);
+            size_t n=independent_zstd_compress(encoded[i].data(),encoded[i].size(),streams[i].data(),streams[i].size(),3);
             require(!ZSTD_isError(n),"column compression failed");encoded[i].resize(n);
             if(n<streams[i].size())codecs[i]=2;
         }

@@ -1,2 +1,12 @@
-# Preserve the exact measured reader bytes, including its original CRLF.
-experiments/queryable_zone/serving_reader.inc -text whitespace=cr-at-eol
+# Current native sources are frozen as LF bytes. Keep portable shell entrypoints.
+experiments/queryable_zone/*.cpp text eol=lf
+experiments/queryable_zone/*.inc text eol=lf
+experiments/queryable_zone/Makefile text eol=lf
+*.sh text eol=lf
+adapters/zimcurrent/** text=auto eol=lf
+experiments/joint_selection/** text=auto eol=lf
+tests/** text=auto eol=lf
+
+# Preserve inherited terminal blank lines in the frozen model/source snapshots.
+experiments/joint_selection/*.py whitespace=-blank-at-eof
+experiments/queryable_zone/joint_selection.inc whitespace=-blank-at-eof

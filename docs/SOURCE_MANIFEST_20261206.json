@@ -1,0 +1,154 @@
+{
+  "snapshot_date": "2026-12-06",
+  "scope": "Source-only; build outputs, CZDS data and private experiment logs excluded.",
+  "core": [
+    {
+      "path": "experiments/queryable_zone/column_page.inc",
+      "bytes": 10636,
+      "sha256": "3e411882b4da2ec12d88f93c8298857495dc1a639b28e8bfce6c83d9a2227b98",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/column_page.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/column_page_v2.inc",
+      "bytes": 23184,
+      "sha256": "d8a196d31926ef2f11f5dbd4b752ce3ecfd55e86259477fa0ea3d14296e85d56",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/column_page_v2.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/column_page_v3.inc",
+      "bytes": 18037,
+      "sha256": "64d3694eee03276c3f4edf5d491b22f707a7287cf912300ae846c21fbfd1e89f",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/column_page_v3.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/flat_zone.inc",
+      "bytes": 6454,
+      "sha256": "30a3d788cf6c3be8c98a2b35f57ea29d7a70bd6059f9c337a66f60fae4cefefc",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/flat_zone.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/hierarchy_sorter.inc",
+      "bytes": 5967,
+      "sha256": "9431377d09a0be0991d8ac132dba2293df852f2f0a5d9c02c3c7706eed2bb3b6",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/hierarchy_sorter.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/joint_selection.inc",
+      "bytes": 9650,
+      "sha256": "68eb0dfcb3055dd26fb032359b71551b883e39f5d7e9fe72d294325ef54b69ce",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/joint_selection.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/native_zone.cpp",
+      "bytes": 156192,
+      "sha256": "8773374305156282628fd19b4ebdd13c15d550a63b4fe9ee8ad968313e438c5b",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/native_zone.cpp",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/ns_pool.inc",
+      "bytes": 18998,
+      "sha256": "2b4f677b974c23487cdd3595ec3c396f0827e837adcada76245d62fde381dea0",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/ns_pool.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/owner_primary.inc",
+      "bytes": 4772,
+      "sha256": "58b1665ca6eed2e566ba27fa8dbe0ecd152dd82b38ecbfd9ea7d67ca52636465",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/owner_primary.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/page_pipeline.inc",
+      "bytes": 2568,
+      "sha256": "9d7fcbd723a60a3c630149d1c5c36d841501f30dd8a7faeb9efe72f0dd0ab595",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/page_pipeline.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/parallel_load.cpp",
+      "bytes": 36349,
+      "sha256": "45bb02ee78a164461765ecf397cbbba96675e78b1dda1c4e59cca30ebe58a3cb",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/parallel_load.cpp",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/program_load.cpp",
+      "bytes": 61143,
+      "sha256": "96128f42e4a386658675626d2efb229f154aec5ae98b7373bcfe1942d161e01c",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/program_load.cpp",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/rrset_page_codec.inc",
+      "bytes": 8287,
+      "sha256": "24c897c828c1d28842a4c68b935327315f06e25c0052721a2c1ff88b3e1179e8",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/rrset_page_codec.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/rule_algebra.inc",
+      "bytes": 10000,
+      "sha256": "3be1bd6b90ea3fb5eaa0aa1a86fcffc148e5ffebff0d6300b3f9a74e5c9f7d28",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/rule_algebra.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/rule_loader.inc",
+      "bytes": 46486,
+      "sha256": "a4d0bdfdf567d1ecc8b63da179b3ba05fb201bda1eb4614fc7a07a5879520c25",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/rule_loader.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/segmentation_dp.inc",
+      "bytes": 13076,
+      "sha256": "17920c7f351cfd88f2e99199ad2aa7e08c40d29c772aa6b5a13f14e1e17046b1",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/segmentation_dp.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/serving_reader.inc",
+      "bytes": 33267,
+      "sha256": "f31e56788f0d0dc67a55ee539dc587afc159138811cc0f0238b5f30d7dd475cc",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/serving_reader.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/simd_zone.inc",
+      "bytes": 4167,
+      "sha256": "e778fe12cb94ee94c2302a48dbf72b7795e9b93e7860a64e9e7f6b225225fac6",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/simd_zone.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/stable_sharing.inc",
+      "bytes": 22293,
+      "sha256": "bde74a97f438b872ccac7fbbc21dd33856f7a39f573fdcdf6ad4a484fd866839",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/stable_sharing.inc",
+      "exact_copy": true
+    },
+    {
+      "path": "experiments/queryable_zone/whole_zone_refine.inc",
+      "bytes": 18902,
+      "sha256": "00fa6e1bf106ea8f9110fbd935e080392de8cabc5171525041f69b8b6a6be433",
+      "source_snapshot": "czds-four-engine-20261202/candidate_source/whole_zone_refine.inc",
+      "exact_copy": true
+    }
+  ],
+  "joint_model": {
+    "path": "experiments/joint_selection/joint_model.py",
+    "sha256": "051adf0e0799b8b1d4eb29d281443a47a6b550dd6287c1ff81af956a5cdd9850",
+    "bytes": 21203,
+    "exact_copy": true
+  },
+  "adapters_manifest": "adapters/zimcurrent/SOURCE_PROVENANCE.json",
+  "packaging_note": "Runner paths, build files, public tests and import helpers are adapted as documented; source manifests distinguish exact copies."
+}

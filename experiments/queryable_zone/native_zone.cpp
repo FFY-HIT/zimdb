@@ -1,8 +1,19 @@
+#define ZIMDB_STABLE_SET_NORMAL_FORM 1
+#define ZIMDB_STABLE_BUDGETED 1
+#define ZIMDB_RULE_ALGEBRA 1
+#define ZIMDB_PROGRAM_PAGE_BUDGET 1
+#define ZIMDB_RULE_LOADER 1
 #include <ldns/ldns.h>
 #include <lz4.h>
 #include <zstd.h>
 #include <openssl/evp.h>
 
+#ifndef ZIMDB_NATIVE_ZONE_CORE_INCLUDED
+#define ZIMDB_NATIVE_ZONE_CORE_INCLUDED 1
+#if !defined(main)
+#define ZIMDB_NATIVE_STANDALONE_DRIVER 1
+#define main zimdb_core_main
+#endif
 #include <algorithm>
 #include <array>
 #include <cerrno>
@@ -31,6 +42,7 @@
 #include <utility>
 #include <vector>
 #include <unordered_map>
+#include <unordered_set>
 #include <charconv>
 #include <string_view>
 #include <exception>
@@ -39,6 +51,15 @@
 #include <condition_variable>
 #include <deque>
 #include <future>
+#ifndef ZIMDB_UPDATE_POOL_REUSE
+#define ZIMDB_UPDATE_POOL_REUSE 0
+#endif
+#ifndef ZIMDB_UPDATE_TRANSIENT_INDEX
+#define ZIMDB_UPDATE_TRANSIENT_INDEX 1
+#endif
+#ifndef ZIMDB_CURRENT_ALIAS
+#define ZIMDB_CURRENT_ALIAS 1
+#endif
 #ifdef ZIMDB_USE_SIMDZONE
 #include <zone.h>
 #endif
@@ -444,7 +465,17 @@ struct Record {
     uint16_t klass = 0;
     uint32_t ttl = 0;
     uint64_t multiplicity = 1;
+    // Construction-only symbolic NS program. Never persisted as a Record and
+    // never returned by a reader; the existing column-page compiler consumes
+    // this complete-owner program directly as an ordinary shared S reference.
+#if ZIMDB_RULE_ALGEBRA
+    bool load_ns_template=false;
+#endif
+    uint32_t load_ns_id=UINT32_MAX,load_ns_members=0;
+    uint64_t load_ns_occurrences=0,load_ns_estimate=0;
 };
+
+uint32_t logical_record_count(const std::vector<Record>&records){uint64_t count=records.size();for(const auto&r:records)if(r.load_ns_id!=UINT32_MAX){require(r.type==2&&r.load_ns_members,"invalid symbolic NS cardinality");count+=r.load_ns_members-1;}require(count<=UINT32_MAX,"page record count overflow");return count;}
 
 Record record_from_wire(const std::string& wire, const std::string& origin, uint32_t flags = 0) {
     require(wire.size() <= kMaxWire, "RR exceeds protocol bound");
@@ -465,6 +496,10 @@ Record record_from_wire(const std::string& wire, const std::string& origin, uint
 
 std::string record_wire(const Record& record, const std::string& origin,
                         const std::string* synthesized_owner = nullptr, uint32_t flags = 0) {
+    require(record.load_ns_id==UINT32_MAX,"symbolic construction record escaped compiler");
+#if ZIMDB_RULE_ALGEBRA
+    require(!record.load_ns_template,"template-space record escaped compiler");
+#endif
     std::string owner = synthesized_owner ? *synthesized_owner : owner_from_key(record.key, origin, flags);
     std::string wire = owner;
     wire.push_back(record.type >> 8);
@@ -553,6 +588,10 @@ std::string decode_nsec3_next(const std::string& stored, uint32_t flags) {
 }
 
 size_t stored_rdata_size(const Record& record, uint32_t flags) {
+#if ZIMDB_RULE_ALGEBRA
+    if(record.load_ns_template){require(record.type==2&&record.load_ns_estimate<=255,"invalid template-space NS estimate");return record.load_ns_estimate;}
+#endif
+    if(record.load_ns_id!=UINT32_MAX){require((flags&kNsec3PageLinkFlag)&&record.load_ns_estimate>=40+record.key.size(),"invalid symbolic NS estimate");return record.load_ns_estimate-40-record.key.size();}
     if (!(flags & kNsec3NextKeyFlag) || record.type != 50) return record.rdata.size();
     size_t hash_start = 0;
     if (!nsec3_next_position(record.rdata, hash_start)) return record.rdata.size() + 1;
@@ -668,6 +707,13 @@ std::string index_key(const PageIndex& entry) {
     return std::string(reinterpret_cast<const char*>(entry.first_key), entry.first_key_length);
 }
 
+// Common implementation hygiene for candidate and tuned legacy controls, not
+// an ablation factor. Every invocation still emits an independent zstd frame.
+size_t independent_zstd_compress(void*dst,size_t capacity,const void*src,size_t size,int level){
+    struct Session{ZSTD_CCtx*ctx=ZSTD_createCCtx();~Session(){ZSTD_freeCCtx(ctx);}};
+    thread_local Session session;require(session.ctx!=nullptr,"allocate zstd context");
+    return ZSTD_compressCCtx(session.ctx,dst,capacity,src,size,level);
+}
 #include "ns_pool.inc"
 #include "column_page.inc"
 #include "column_page_v2.inc"
@@ -675,6 +721,7 @@ std::string index_key(const PageIndex& entry) {
 #include "rrset_page_codec.inc"
 
 Bytes encode_page(const std::vector<Record>& records, bool pool, bool front, uint32_t flags = 0, NsPoolBuilder* ns_pool = nullptr) {
+    if(!(flags&kNsec3PageLinkFlag)||!ns_pool)for(const auto&r:records)require(r.load_ns_id==UINT32_MAX,"symbolic owner program requires the v3 shared-program compiler");
     if (flags & kNsec3PageLinkFlag) return encode_column_page_v3(records, front, flags, ns_pool);
     if (flags & kNsTemplateFlag) return encode_column_page_v2(records, front, flags, ns_pool);
     if (flags & kColumnPageFlag) return encode_column_page(records, front, flags, ns_pool);
@@ -970,6 +1017,15 @@ public:
             consume(std::string_view(data+item.key_length,item.wire_length));}
         used_=0;items_.clear();return false;
     }
+    // Borrowed spans remain valid until the next mutating sorter operation.
+    // Spilled owners are untouched and must use the bounded external fallback.
+    bool finish_owner_borrowed(std::vector<std::string_view>&views){
+        if(run_count_)return false;
+        auto start=Clock::now();sort_items();memory_sort_seconds_+=seconds_since(start);
+        views.clear();for(const auto&item:items_){const char*data=reinterpret_cast<const char*>(arena_.data()+item.offset);
+            views.emplace_back(data+item.key_length,item.wire_length);}
+        used_=0;items_.clear();return true;
+    }
     virtual uint64_t primary_groups() const { return 0; }
     virtual uint64_t primary_bytes() const { return 0; }
     virtual uint64_t initial_runs() const { return initial_runs_; }
@@ -1108,7 +1164,7 @@ PageIndex write_page_extent(FILE* output, const std::vector<Record>& records, ui
         compressed.resize(result);
     } else if (outer_codec == 2) {
         compressed.resize(ZSTD_compressBound(raw.size()));
-        size_t result = ZSTD_compress(compressed.data(), compressed.size(), raw.data(), raw.size(), 3);
+        size_t result = independent_zstd_compress(compressed.data(), compressed.size(), raw.data(), raw.size(), 3);
         require(!ZSTD_isError(result), "Zstd encoding failed");
         compressed.resize(result);
     }
@@ -1120,7 +1176,7 @@ PageIndex write_page_extent(FILE* output, const std::vector<Record>& records, ui
     entry.offset = offset;
     entry.encoded_size = stored.size();
     entry.decoded_size = raw.size();
-    entry.record_count = records.size();
+    entry.record_count = logical_record_count(records);
     entry.first_key_length = records.front().key.size();
     entry.codec = actual_codec;
     entry.checksum = checksum(raw.data(), raw.size());
@@ -1202,7 +1258,7 @@ uint64_t append_final_index(FILE* output, const fs::path& fixed_path, ImageHeade
     return meta.data_bytes + meta.restart_count * sizeof(IndexRestart);
 }
 
-fs::path resolve_snapshot_path(fs::path path, bool require_initial_pointer = false) {
+fs::path resolve_snapshot_path(fs::path path, bool require_initial_pointer = false,bool allow_generation_alias=false) {
     path = fs::absolute(path).lexically_normal();
     for (unsigned hop = 0; hop < 8; ++hop) {
         std::ifstream input(path, std::ios::binary);
@@ -1212,7 +1268,7 @@ fs::path resolve_snapshot_path(fs::path path, bool require_initial_pointer = fal
         if (input.gcount() == static_cast<std::streamsize>(magic.size()) &&
             (std::memcmp(magic.data(), "ZIMDNS1\0", 8) == 0 ||
              std::memcmp(magic.data(), "ZIMGEN1\0", 8) == 0)) {
-            require(!require_initial_pointer || hop != 0, "CURRENT replacement target must be a text pointer");
+            require(!require_initial_pointer||hop!=0||(allow_generation_alias&&std::memcmp(magic.data(),"ZIMGEN1\0",8)==0), "CURRENT replacement target must be a text pointer or registered generation alias");
             return path;
         }
         require(fs::file_size(path) > 0 && fs::file_size(path) <= 4097, "unsupported image or CURRENT format");
@@ -1326,6 +1382,7 @@ public:
         syscheck(fd_ >= 0, "open image");
         struct stat statbuf{};
         syscheck(::fstat(fd_, &statbuf) == 0, "stat image");
+        snapshot_device_=statbuf.st_dev;snapshot_inode_=statbuf.st_ino;
         require(statbuf.st_size >= static_cast<off_t>(sizeof(ImageHeader)), "truncated image header");
         std::array<uint8_t, 8> magic{};
         syscheck(::pread(fd_, magic.data(), magic.size(), 0) == static_cast<ssize_t>(magic.size()), "read image magic");
@@ -1402,8 +1459,12 @@ public:
 
     const std::string& origin() const { return origin_; }
     const ImageHeader& header() const { return header_; }
+    void capture_pool_entries(NsPoolBuilder*builder)const{if(ns_pool_)ns_pool_->capture_existing(builder);}
+    uint64_t definition_memo_hits()const{return ns_pool_?ns_pool_->definition_memo_hits:0;}
+    uint64_t definition_memo_misses()const{return ns_pool_?ns_pool_->definition_memo_misses:0;}
     const fs::path& data_path() const { return data_path_; }
     const fs::path& snapshot_path() const { return snapshot_path_; }
+    bool same_snapshot_file(const fs::path&path)const{struct stat state{};syscheck(::stat(path.c_str(),&state)==0,"stat selected snapshot identity");return state.st_dev==snapshot_device_&&state.st_ino==snapshot_inode_;}
     CowRef cow_root() const { return cow_meta_.root; }
     const CowIndexMeta& cow_meta() const { return cow_meta_; }
     uint64_t committed_bytes() const { return header_.index_offset + final_index_bytes(header_); }
@@ -1616,6 +1677,7 @@ private:
     std::string origin_;
     fs::path data_path_;
     fs::path snapshot_path_;
+    dev_t snapshot_device_{};ino_t snapshot_inode_{};
     std::unique_ptr<NsPoolReader> ns_pool_;
     PackedIndexMeta packed_meta_{};
     CowIndexMeta cow_meta_{};
@@ -1625,10 +1687,27 @@ private:
 
 class CowStore {
 public:
-    CowStore(FILE* data, const Image* source = nullptr) : data_(data), source_(source) {}
+    CowStore(FILE* data, const Image* source = nullptr,bool deferred=false,size_t transient_limit=16384)
+        : data_(data), source_(source),deferred_(deferred),transient_limit_(transient_limit) {}
+    void pin_roots(CowRef*roots,size_t count){if(deferred_)pinned_.push_back({roots,count});}
+    void unpin_roots(CowRef*roots){if(deferred_){auto it=std::find_if(pinned_.begin(),pinned_.end(),[&](const auto&p){return p.first==roots;});require(it!=pinned_.end(),"unregistered transient roots");pinned_.erase(it);}}
+    // Called only at completed AVL/page-sequence operation boundaries. All
+    // roots that survive that boundary are pinned, so dead transient nodes may
+    // be discarded without retaining an unbounded virtual-to-physical table.
+    void checkpoint_if_needed(){
+        if(!deferred_||transients_.size()+1024<transient_limit_)return;
+        for(const auto&p:pinned_)for(size_t i=0;i<p.second;++i)p.first[i]=materialize(p.first[i]);
+        transients_.clear();++transient_checkpoints;
+    }
 
     CowNode read(const CowRef& ref) {
         validate_cow_ref(ref);
+        if(ref.offset>=virtual_base_) {
+            size_t index=ref.offset-virtual_base_;require(index<transients_.size(),"transient index reference");
+            const auto&entry=transients_[index];require(entry.ref.checksum==ref.checksum&&entry.ref.pages==ref.pages&&
+                entry.ref.length==ref.length&&entry.ref.height==ref.height,"transient reference metadata");
+            return entry.node;
+        }
         for (const auto& entry : cache_)
             if (entry.ref.offset == ref.offset && entry.ref.length == ref.length && entry.ref.checksum == ref.checksum &&
                 entry.ref.pages == ref.pages && entry.ref.height == ref.height) return entry.node;
@@ -1685,10 +1764,11 @@ public:
         return {join(node.left, parts.first), parts.second};
     }
 
-    void snapshot(ImageHeader& header, const CowRef& root) const {
+    void snapshot(ImageHeader& header, const CowRef& root) {
+        CowRef durable_root=materialize(root);
         CowIndexMeta meta{};
         std::memcpy(meta.magic, "ZIMCOW1\0", 8);
-        meta.root = root;
+        meta.root = durable_root;
         meta.created_node_bytes = created_bytes;
         meta.created_node_count = created_nodes;
         NsPoolMeta saved_pool{};
@@ -1697,7 +1777,7 @@ public:
         std::memcpy(header.reserved, &meta, sizeof(meta));
         if (header.flags & kNsPoolFlag) std::memcpy(header.reserved + sizeof(CowIndexMeta), &saved_pool, sizeof(saved_pool));
         header.flags = (header.flags | kCowIndexFlag) & ~kPackedIndexFlag;
-        header.page_count = root.pages;
+        header.page_count = durable_root.pages;
         off_t tail = ::ftello(data_);
         syscheck(tail >= 0, "persistent committed data tail");
         header.index_offset = tail;
@@ -1705,6 +1785,7 @@ public:
 
     uint64_t created_bytes = 0;
     uint64_t created_nodes = 0;
+    uint64_t transient_checkpoints=0;
 
 private:
     struct CachedNode {
@@ -1713,6 +1794,24 @@ private:
     };
 
     CowRef write(const CowNode& node, uint64_t pages, uint32_t height) {
+        if(deferred_) {
+            require(transients_.size()<transient_limit_,"transient index workspace bound");
+            Bytes bytes=encode_cow_node(node);
+            CowRef ref{virtual_base_+transients_.size(),static_cast<uint32_t>(bytes.size()),height,pages,
+                checksum(bytes.data(),bytes.size())};
+            transients_.push_back({ref,node,{}});return ref;
+        }
+        return write_durable(node,pages,height);
+    }
+    CowRef materialize(const CowRef&ref) {
+        if(!ref.pages||ref.offset<virtual_base_)return ref;
+        size_t index=ref.offset-virtual_base_;require(index<transients_.size(),"materialize transient reference");
+        auto&entry=transients_[index];if(entry.durable.pages)return entry.durable;
+        CowNode node=entry.node;
+        if(!node.leaf){node.left=materialize(node.left);node.right=materialize(node.right);}
+        entry.durable=write_durable(node,ref.pages,ref.height);return entry.durable;
+    }
+    CowRef write_durable(const CowNode& node, uint64_t pages, uint32_t height) {
         Bytes bytes = encode_cow_node(node);
         off_t offset = ::ftello(data_);
         syscheck(offset >= 0, "persistent node append offset");
@@ -1762,19 +1861,29 @@ private:
 
     FILE* data_;
     const Image* source_;
+    static constexpr uint64_t virtual_base_=uint64_t{1}<<63;
+    struct TransientNode{CowRef ref;CowNode node;CowRef durable;};
+    bool deferred_=false;
+    size_t transient_limit_;
+    std::vector<TransientNode>transients_;
+    std::vector<std::pair<CowRef*,size_t>>pinned_;
     std::array<CachedNode, 64> cache_{};
     size_t next_cache_ = 0;
 };
 
 class CowSequenceBuilder {
 public:
-    explicit CowSequenceBuilder(CowStore& store) : store_(store) {}
+    explicit CowSequenceBuilder(CowStore& store) : store_(store) {store_.pin_roots(roots_.data(),roots_.size());}
+    ~CowSequenceBuilder(){store_.unpin_roots(roots_.data());}
+    CowSequenceBuilder(const CowSequenceBuilder&)=delete;
+    CowSequenceBuilder&operator=(const CowSequenceBuilder&)=delete;
 
     void add(const PageIndex& page) {
         CowRef carry = store_.leaf(page);
         for (size_t level = 0; level < roots_.size(); ++level) {
             if (!roots_[level].pages) {
                 roots_[level] = carry;
+                store_.checkpoint_if_needed();
                 return;
             }
             carry = store_.join(roots_[level], carry);
@@ -1983,7 +2092,7 @@ int build_command(const Options& options) {
     }
     std::string input_syntax = options.get("input-syntax", "master");
     unsigned long encode_workers=std::stoul(options.get("encode-workers","1"));
-    require(encode_workers>=1&&encode_workers<=8,"encode-workers must be within1..8");
+    require(encode_workers>=1&&encode_workers<=16,"encode-workers must be within1..16");
     require(encode_workers==1||((image_flags&kNsec3PageLinkFlag)&&index_format=="cow"&&memory_mib>=32),
             "parallel pages require linked columns/COW and at least32MiB");
     require(input_syntax == "master" || input_syntax == "flat" || input_syntax == "simd", "input-syntax must be master, flat or simd");
@@ -2439,8 +2548,8 @@ private:
 
 class UpdatePageWriter {
 public:
-    UpdatePageWriter(FILE* data, FILE* index, uint32_t flags, unsigned codec, CowStore* cow_store = nullptr)
-        : data_(data), index_(index), flags_(flags), codec_(codec) {
+    UpdatePageWriter(FILE* data, FILE* index, uint32_t flags, unsigned codec, CowStore* cow_store = nullptr,NsPoolBuilder*pool=nullptr)
+        : data_(data), index_(index), flags_(flags), codec_(codec),pool_(pool) {
         if (cow_store) cow_builder_ = std::make_unique<CowSequenceBuilder>(*cow_store);
     }
 
@@ -2454,7 +2563,7 @@ public:
 
     void flush() {
         if (records_.empty()) return;
-        PageIndex descriptor = write_page_extent(data_, records_, flags_, codec_);
+        PageIndex descriptor = write_page_extent(data_, records_, flags_, codec_,pool_);
         if (cow_builder_) cow_builder_->add(descriptor);
         else write_all(index_, &descriptor, sizeof(descriptor));
         ++new_pages;
@@ -2494,6 +2603,7 @@ private:
     std::vector<Record> records_;
     size_t estimate_ = 12;
     std::unique_ptr<CowSequenceBuilder> cow_builder_;
+    NsPoolBuilder*pool_;
 };
 
 uint64_t publish_file(const fs::path& destination, const Bytes& bytes, bool replace) {
@@ -2520,6 +2630,32 @@ uint64_t publish_file(const fs::path& destination, const Bytes& bytes, bool repl
     return bytes.size();
 }
 
+fs::path current_alias_registration_path(const fs::path&current){fs::path marker=current;marker+=".zimdb-current-alias";return marker;}
+std::string current_alias_registration_bytes(const fs::path&current){return "ZIMCUR1\n"+current.filename().generic_string()+"\n";}
+bool current_alias_registered(const fs::path&current){
+    fs::path marker=current_alias_registration_path(current);if(!fs::exists(marker)||!fs::is_regular_file(marker))return false;
+    std::string expected=current_alias_registration_bytes(current);if(fs::file_size(marker)!=expected.size())return false;
+    std::ifstream input(marker,std::ios::binary);std::string actual((std::istreambuf_iterator<char>(input)),std::istreambuf_iterator<char>());return input.good()||input.eof()?actual==expected:false;
+}
+bool register_current_alias(const fs::path&current,uint64_t&written){
+    fs::path marker=current_alias_registration_path(current);if(fs::exists(marker))return current_alias_registered(current);
+    std::string text=current_alias_registration_bytes(current);written=publish_file(marker,Bytes(text.begin(),text.end()),false);return true;
+}
+void publish_current_alias(const fs::path&current,const fs::path&durable_generation){
+    // The immutable generation inode and its directory entry have already
+    // been fsynced by publish_file. In the same directory its stored relative
+    // data path is also valid under CURRENT. A hard-link alias therefore needs
+    // no second payload write/fsync, while rename+directory-fsync preserve
+    // atomic publication and acknowledgement durability. Older readers already
+    // accept a ZIMGEN1 snapshot wherever a CURRENT text pointer was accepted.
+    require(current.parent_path()==durable_generation.parent_path(),"CURRENT alias requires common parent");
+    require(current_alias_registered(current),"CURRENT alias needs durable mutable-role registration");
+    fs::path temporary=current;temporary+=".tmp."+std::to_string(::getpid());
+    syscheck(::link(durable_generation.c_str(),temporary.c_str())==0,"link durable CURRENT generation");
+    syscheck(::rename(temporary.c_str(),current.c_str())==0,"rename CURRENT generation alias");
+    sync_directory(current.parent_path());
+}
+
 Bytes generation_descriptor(const fs::path& destination, const fs::path& data_file,
                              const ImageHeader& snapshot) {
     fs::path parent = destination.parent_path().empty() ? fs::path(".") : destination.parent_path();
@@ -2542,8 +2678,8 @@ Bytes generation_descriptor(const fs::path& destination, const fs::path& data_fi
 void check_current(const Options& options, const Image& source) {
     fs::path current_path = options.get("current");
     if (current_path.empty() || !fs::exists(current_path)) return;
-    fs::path selected = resolve_snapshot_path(current_path, true);
-    require(fs::equivalent(selected, source.snapshot_path()), "CURRENT generation conflict");
+    fs::path selected = resolve_snapshot_path(current_path, true,current_alias_registered(current_path));
+    require(source.same_snapshot_file(selected), "CURRENT generation conflict");
 }
 
 int update_command(const Options& options) {
@@ -2564,6 +2700,7 @@ int update_command(const Options& options) {
     require(memory_mib >= 4 && memory_mib <= 4096 && run_memory_mib >= 1 &&
             run_memory_mib <= memory_mib / 2 && fan_in >= 2 && fan_in <= 16, "invalid update workspace budget");
     Image source(options.need("image"));
+    NsPoolBuilder captured_pool(0,true);
     bool cow_mode = source.header().flags & kCowIndexFlag;
     std::string source_index = cow_mode ? "cow" : (source.header().flags & kPackedIndexFlag ? "packed" : "fixed");
     require(options.get("index", source_index) == source_index, "update index encoding must match its base generation");
@@ -2663,6 +2800,7 @@ int update_command(const Options& options) {
           ",\"dirty_intervals\":" + std::to_string(interval_count) +
           ",\"owner_cursor_page_reads\":" + std::to_string(page_cursor.page_reads));
     auto encode_start = Clock::now();
+    if(ZIMDB_UPDATE_POOL_REUSE)source.capture_pool_entries(&captured_pool);
     FILE* output = ::fdopen(data_fd, "r+b");
     syscheck(output != nullptr, "fdopen generation data");
     std::setvbuf(output, nullptr, _IOFBF, 65536);
@@ -2672,13 +2810,16 @@ int update_command(const Options& options) {
     std::unique_ptr<CowStore> cow_store;
     CowRef cow_remaining{}, cow_result{};
     if (cow_mode) {
-        cow_store = std::make_unique<CowStore>(output, &source);
+        cow_store = std::make_unique<CowStore>(output, &source,ZIMDB_UPDATE_TRANSIENT_INDEX&&memory_mib>=32,
+            std::max<size_t>(2048,memory_mib*1024*1024/8/(sizeof(CowNode)+2*sizeof(CowRef))));
         cow_remaining = source.cow_root();
+        cow_store->pin_roots(&cow_remaining,1);cow_store->pin_roots(&cow_result,1);
     } else {
         new_index = std::fopen(new_index_path.c_str(), "wb");
         syscheck(new_index != nullptr, "open generation index");
     }
-    UpdatePageWriter writer(output, new_index, source.header().flags, source.header().requested_codec, cow_store.get());
+    UpdatePageWriter writer(output, new_index, source.header().flags, source.header().requested_codec, cow_store.get(),
+        ZIMDB_UPDATE_POOL_REUSE?&captured_pool:nullptr);
     FILE* intervals_input = std::fopen(intervals_path.c_str(), "rb");
     syscheck(intervals_input != nullptr, "read dirty interval input");
     uint64_t source_page = 0;
@@ -2710,6 +2851,7 @@ int update_command(const Options& options) {
             auto dirty = cow_store->split(clean.second, current_interval.end - current_interval.first);
             cow_remaining = dirty.second;
             source_page = current_interval.first;
+            cow_store->checkpoint_if_needed();
         } else while (source_page < current_interval.first) writer.reuse(source.index(source_page++));
         base_cursor = std::make_unique<BaseIntervalCursor>(source, current_interval);
         interval_active = true;
@@ -2721,7 +2863,7 @@ int update_command(const Options& options) {
             writer.add(base_cursor->record());
             base_cursor->advance();
         }
-        if (cow_store) cow_result = cow_store->join(cow_result, writer.replacement_root());
+        if (cow_store) {cow_result = cow_store->join(cow_result, writer.replacement_root());cow_store->checkpoint_if_needed();}
         else writer.flush();
         dirty_old_entries += base_cursor->consumed_records();
         source_page = current_interval.end;
@@ -2846,15 +2988,20 @@ int update_command(const Options& options) {
     require(options.get("fail-before-publish", "0") != "1", "injected failure before generation publication");
     Bytes descriptor = generation_descriptor(out, source.data_path(), snapshot);
     uint64_t descriptor_bytes = publish_file(out, descriptor, false);
-    uint64_t current_bytes = 0;
+    uint64_t current_bytes = 0,current_marker_bytes=0;
+    bool current_alias=false;
     if (!options.get("current").empty()) {
         require(options.get("fail-before-current", "0") != "1", "injected failure before CURRENT publication");
         fs::path current_path = fs::absolute(options.get("current")).lexically_normal();
         fs::path current_parent = current_path.parent_path().empty() ? fs::path(".") : current_path.parent_path();
         fs::create_directories(current_parent);
-        std::string relative = fs::relative(out, current_parent).generic_string() + '\n';
-        Bytes current_content(relative.begin(), relative.end());
-        current_bytes = publish_file(current_path, current_content, true);
+        if(ZIMDB_CURRENT_ALIAS&&current_parent==out.parent_path()&&current_path.filename().string().size()+20<=255&&register_current_alias(current_path,current_marker_bytes)){
+            publish_current_alias(current_path,out);current_alias=true;
+        }else{
+            std::string relative = fs::relative(out, current_parent).generic_string() + '\n';
+            Bytes current_content(relative.begin(), relative.end());
+            current_bytes = publish_file(current_path, current_content, true);
+        }
     }
     struct stat new_stat{};
     syscheck(::fstat(data_fd, &new_stat) == 0, "stat updated data file");
@@ -2873,7 +3020,7 @@ int update_command(const Options& options) {
     }
     io_delta += '}';
     uint64_t data_growth = static_cast<uint64_t>(new_stat.st_size) - old_data_bytes;
-    uint64_t rewrite_bytes = data_growth + descriptor_bytes + current_bytes;
+    uint64_t rewrite_bytes = data_growth + descriptor_bytes + current_bytes + current_marker_bytes;
     struct rusage usage{};
     ::getrusage(RUSAGE_SELF, &usage);
     std::string summary = "{\"status\":\"UPDATED_PENDING_EXTERNAL_VALIDATION\",\"format\":\"ZIMGEN1\","
@@ -2883,6 +3030,16 @@ int update_command(const Options& options) {
         ",\"delta_source_sha256\":" + (owner_ordered ? json_string(delta_identity.sha256) : "null") +
         ",\"delta_pass_identity_verified\":" + (delta_identity_verified ? "true" : "false") +
         ",\"owner_cursor_page_reads\":" + std::to_string(page_cursor.page_reads) +
+        ",\"algorithm_existing_pool_reuse\":" + (ZIMDB_UPDATE_POOL_REUSE?"true":"false") +
+        ",\"algorithm_transient_index\":" + (ZIMDB_UPDATE_TRANSIENT_INDEX?"true":"false") +
+        ",\"algorithm_definition_memo\":" + (ZIMDB_NS_DEFINITION_MEMO?"true":"false") +
+        ",\"algorithm_current_alias\":" + (ZIMDB_CURRENT_ALIAS?"true":"false") +
+        ",\"current_publication_kind\":" + json_string(current_alias?"durable_generation_inode_alias":"text_pointer") +
+        ",\"definition_memo_hits\":" + std::to_string(source.definition_memo_hits()) +
+        ",\"definition_memo_misses\":" + std::to_string(source.definition_memo_misses()) +
+        ",\"existing_pool_reference_hits\":" + std::to_string(captured_pool.existing_hits) +
+        ",\"captured_pool_entries\":" + std::to_string(captured_pool.captured_entries()) +
+        ",\"captured_pool_raw_bytes\":" + std::to_string(captured_pool.captured_raw_bytes()) +
         ",\"in_memory_sorted_owners\":" + std::to_string(in_memory_owners) +
         ",\"spilled_sorted_owners\":" + std::to_string(spilled_owners) +
         ",\"maximum_owner_operations\":" + std::to_string(maximum_owner_operations) +
@@ -2898,10 +3055,12 @@ int update_command(const Options& options) {
         ",\"index_rewrite_bytes\":" + std::to_string(rewritten_index_bytes) +
         ",\"fixed_index_staging_bytes\":" + std::to_string(cow_store ? 0 : snapshot.page_count * sizeof(PageIndex)) +
         ",\"created_index_nodes\":" + std::to_string(cow_store ? cow_store->created_nodes : 0) +
+        ",\"transient_index_checkpoints\":" + std::to_string(cow_store ? cow_store->transient_checkpoints : 0) +
         ",\"index_format\":" + json_string(source_index) +
         ",\"key_codec\":" + json_string(source_key_codec) +
         ",\"nsec3_next_key\":" + (source_next_key ? "true" : "false") +
         ",\"descriptor_bytes\":" + std::to_string(descriptor_bytes) + ",\"current_payload_bytes\":" + std::to_string(current_bytes) +
+        ",\"current_alias_registration_bytes\":" + std::to_string(current_marker_bytes) +
         ",\"rewrite_bytes\":" + std::to_string(rewrite_bytes) + ",\"data_growth_bytes\":" + std::to_string(data_growth) +
         ",\"process_io_delta\":" + io_delta +
         ",\"retained_data_file_bytes\":" + std::to_string(new_stat.st_size) + ",\"old_data_file_bytes\":" + std::to_string(old_data_bytes) +
@@ -2978,6 +3137,10 @@ int dump_command(const Options& options, bool wire_only) {
     return 0;
 }
 
+#include "joint_selection.inc"
+#include "whole_zone_refine.inc"
+#include "segmentation_dp.inc"
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -2985,6 +3148,11 @@ int main(int argc, char** argv) {
         const uint16_t endian = 1;
         require(*reinterpret_cast<const uint8_t*>(&endian) == 1, "format v1 requires little-endian host");
         Options options = parse_options(argc, argv);
+        if (options.command == "joint-export") return joint_export_command(options);
+        if (options.command == "joint-pack") return joint_pack_command(options);
+        if (options.command == "segment-dp") return segment_dp_command(options);
+        if (options.command == "joint-refine") return joint_refine_command(options);
+        if (options.command == "joint-verify") return joint_verify_command(options);
         if (options.command == "build") return build_command(options);
         if (options.command == "update") return update_command(options);
         if (options.command == "inspect") return inspect_command(options);
@@ -3006,3 +3174,10 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
+
+#ifdef ZIMDB_NATIVE_STANDALONE_DRIVER
+#undef main
+#include "program_load.cpp"
+#undef ZIMDB_NATIVE_STANDALONE_DRIVER
+#endif
+#endif // ZIMDB_NATIVE_ZONE_CORE_INCLUDED
