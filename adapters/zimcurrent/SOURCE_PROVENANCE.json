@@ -146,7 +146,7 @@
       "source": "ferret_repair_014/repair_support.py",
       "destination": "import_support.py",
       "source_sha256": "ceb05f8fb03ffa3888d5a9fad57511f8c6839c90ee6e09ff4c4a14ce4dd64859",
-      "packaged_sha256": "be3ff0449201e8f947f3a24e9a8c91101ae9abbe2ea7b2eb4fab707bf8de8bc9",
+      "packaged_sha256": "a821fabfcd0ecadd7c97c94946b1bc742f8f6f51bff6ffa06a5f608ceb5f282d",
       "packaging_change": "Extract sha, command, source_records only; omit fixed paths and server harness."
     }
   ],

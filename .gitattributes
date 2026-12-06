@@ -10,3 +10,5 @@ tests/** text=auto eol=lf
 # Preserve inherited terminal blank lines in the frozen model/source snapshots.
 experiments/joint_selection/*.py whitespace=-blank-at-eof
 experiments/queryable_zone/joint_selection.inc whitespace=-blank-at-eof
+# This one frozen Python model was originally measured with CRLF bytes.
+experiments/joint_selection/joint_model.py -text -eol whitespace=cr-at-eol,-blank-at-eof
