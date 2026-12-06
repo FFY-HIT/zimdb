@@ -1,0 +1,2 @@
+# Only the source/wire validators and fixture importers require this package.
+dnspython==2.8.0

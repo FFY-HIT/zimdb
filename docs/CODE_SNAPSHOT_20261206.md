@@ -1,7 +1,8 @@
 # Current code snapshot — 2026-12-06
 
-This source-only publication updates the existing repository without removing
-its historical BOGIP1 tools or rewriting commit history.
+This source-only publication now contains the active ZIMDNS1 implementation and
+its necessary reproduction sources. Superseded BOGIP1/UI/adapter code is removed
+from the active tree but remains available in Git history. History is not rewritten.
 
 ## Source selection
 
@@ -47,7 +48,7 @@ The publication report records commands actually executed against this checkout.
 Native fixture checks, small exhaustive-model checks, and host compilation checks
 must not be interpreted as rerunning the full COM/CZDS benchmark campaign.
 
-See [publication checks](PUBLICATION_CHECKS_20261206.md) and the
+See [initial publication checks](PUBLICATION_CHECKS_initial_20261206.md) and the
 [source manifest](SOURCE_MANIFEST_20261206.json).
 
 ## Deliberately excluded
@@ -59,3 +60,7 @@ See [publication checks](PUBLICATION_CHECKS_20261206.md) and the
 
 Raw benchmark provenance and the complete project backup remain in the local
 research workspace. They are not required to compile the source publication.
+
+The first-publication checks are historical evidence for the unchanged core.
+See [current source completeness](SOURCE_COMPLETENESS.md) for the subsequent
+full-source collection, removed legacy paths, and new build verification.

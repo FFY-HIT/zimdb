@@ -1,142 +1,51 @@
 # ZimDB
 
-## 最新代码快照：2026-12-06
+当前维护代码：ZIMDNS1 原生核心、共享选择原型、F6b 规则增量编译、稳定共享 CRUD，以及修复后的 BIND / PowerDNS / DNSrocks 只读后端。
 
-本次更新发布当前 ZIMDNS1 核心、压缩选择原型及 BIND / PowerDNS /
-DNSrocks 的修复后后端适配代码。旧工具链继续保留，不重写 Git 历史。
+## 代码入口
 
-| 内容 | 入口 |
+| 目录 | 内容 |
 |---|---|
-| 当前原生核心、规则增量编译、在线共享更新 | [experiments/queryable_zone](experiments/queryable_zone) |
-| 联合共享选择的 Python 原型 | [experiments/joint_selection](experiments/joint_selection) |
-| 三个宿主的当前后端适配代码及共享 C ABI | [adapters/zimcurrent](adapters/zimcurrent) |
-| 原生核心局部回归 | [tests/native](tests/native) |
-| 抽象算法引理的有限检查 | [tests/theory](tests/theory) |
+| [experiments/queryable_zone](experiments/queryable_zone) | 当前核心的完整 20 文件依赖闭包、三个验证工具与格式回归 |
+| [experiments/joint_selection](experiments/joint_selection) | 联合共享选择算法原型与穷举测试 |
+| [adapters/zimcurrent](adapters/zimcurrent) | 当前三宿主适配器、C ABI 桥接、导入与可配置构建工具 |
+| [tests](tests) | 可移植原生回归及有限算法引理检查 |
+| [reproduction](reproduction) | 最新正式实验程序、COM 轨迹生成、原生对照辅助源码及必要冻结对照 |
 
-各目录的构建说明与测试入口以该目录 README/Makefile 为准。当前代码的来源、
-验证范围和限制见 [快照说明](docs/CODE_SNAPSHOT_20261206.md)。
+## 构建
 
-本仓库不包含 CZDS 原始区域文件、COM 映像、数据库产物、云服务器凭据或完整实验档案。
-联合共享选择原型不等于默认构建路径；规则增量编译不等于完整区域首次装载；
-后端有限回归不构成对所有 DNS 查询的普遍正确性证明。
-
-以下原有 COM 数字来自此前的固定实验，**不是本次代码发布重新测得的结果**。
-
-ZimDB 将 DNS 区域文件构造成支持名称状态、ENT、closest encloser、通配来源、zone cut 和 RRset 查询的紧凑映像。
-
-当前原生路径采用 ZIMDNS1 格式，提供有界工作空间构造、上下文 NS 模板、分块共享池、NSEC3 局部引用和世代更新。DNSRocks 集成提供该格式的权威查询服务。
-
-## 构建与查询
-
-Linux / WSL 需要 C++17、ldns、LZ4、Zstandard 和 OpenSSL 开发库。
+Linux / WSL 需要 C++17、make、Python 3，以及 ldns、LZ4、Zstandard、OpenSSL 开发库。
 
 ```sh
-make -C experiments/queryable_zone
-experiments/queryable_zone/native_zone build \
-  --zone /path/to/example.zone --origin example. \
-  --out /path/to/example.zim --work /path/to/work \
-  --memory-mib 64 --run-memory-mib 4 --sort-engine hierarchy \
-  --sort-tuple body --codec zstd --pool none --front-code 1 \
-  --index cow --key-codec compact --page-layout columnar \
-  --ns-pool-entries 65536 --ns-templates 1 --nsec3-links 1
+python3 -m pip install -r requirements-test.txt
+make
+make check
 ```
 
-完整COM实测使用固定版本 SIMD parser，构建方式见 [原生构建说明](experiments/queryable_zone/BUILD_NOTE.md)。
+也可用隔离构建环境：`docker build -t zimdb .`，然后 `docker run --rm zimdb`。
+容器中的开发库用于源码构建和合成回归，不冒充原论文冻结的测量环境。
 
-[DNSRocks 接入说明](adapters/dnsrocks/README.zimdb.md) 给出 Go 权威程序的构建和运行入口。
+可选 SIMD parser 的固定版本见 `experiments/queryable_zone/dependencies.json`。
+宿主适配器需要其匹配版本的第三方源码/头文件；具体参数见 `adapters/zimcurrent/README.md`。
+第三方项目按固定版本另行获取，不等于省略 ZimDB 自有源文件。
 
-## 完整COM实验
+正式实验的工具构建、输入与环境要求见 [复现说明](reproduction/README.md)。
+历史实验程序保留原测量字节和 Linux 环境路径，不宣称全量 COM 实验可在任意机器一键重跑。
 
-2026-09-19快照包含441,290,102条输入RR出现。ZimDB原生映像3,344,985,486字节，构建381.089秒，构建进程树采样峰值RSS31.125MiB。相同10万条计时查询下，平均RTT72.063微秒，查询峰值RSS89.9MiB。
+## 本轮完整性与清理
 
-完整配置、四组对比、测量口径与现有边界见 [实验汇总](docs/experiments/com-20260919-20261114.md)。这些数据来自一次固定负载测量。查询读取器优化按工程实现报告。
+补齐了首次发布遗漏的正式实验脚本、工作负载生成器、持久化 RocksDB 对照和模块依赖。
+旧 BOGIP1 builder、libbogi23、GUI、旧适配器、无调用的探索探针已从当前代码树移除。
+历史版本仍可从 Git 历史恢复；不会强推或重写历史。
 
-仓库同时保留 BOGIP1 构造器、libbogi23、运维客户端及对应适配器。下方为该工具链的使用说明。
+保留 F4、F5、F6a、F6b、CRUD C 的冻结源码，是为了复现已报告的对照和消融，不是多套在用实现。
+来源、完整性检查及本轮实际验证见 [源码完整性说明](docs/SOURCE_COMPLETENESS.md)。
 
-## Ops 编辑客户端（桌面 GUI）
+## 必须保留的边界
 
-运维场景：添加 / 修改 / 删除 RR → 点「提交」→ 本地二进制映像原子更新。
+- 联合选择原型不是默认构建路径；其目标是限定候选族的描述费用，不是任意文件的全局最小体积。
+- F6b 是已有 NS 压缩规则上的增量编译，不等于完整区域首次装载。
+- 稳定 CRUD 为存在位赋值；NS 动态共享的摊还字节界不是所有 CPU/I/O 开销的界。
+- 三宿主的历史有限语料比较保留 8 条加权随机响应差异，不是无条件全部等价。
 
-```powershell
-# Windows（仓库根目录）
-.\scripts\run_ops_gui.ps1
-# 或
-$env:PYTHONPATH = (Get-Location).Path
-python -m ops_client
-```
-
-```bash
-# Linux / WSL
-bash scripts/run_ops_gui.sh
-# 或
-PYTHONPATH=. python3 -m ops_client
-```
-
-- 数据目录：`ops/data/zone.zimdb`（可用环境变量 `ZIMDB_OPS_DATA` 覆盖）
-- 接口说明：[`ops/README.md`](ops/README.md)
-- **当前 Apply 后端**：container 分片映像（可演示）。生产 DNSSEC `.bogi` Apply **尚未接通**，API 已预留 `ApplyBackend` 插槽。
-
-## BOGIP1 builder
-
-Linux / WSL, Python 3.10+, `gcc`.
-
-```bash
-cd builder
-make -j$(nproc)                          # zone_scan + join_scatter
-ZONE=/path/to/example.zone ORIGIN=example.com. \
-  bash run_sample.sh "$ZONE" ./out_sample "$ORIGIN"
-
-ZONE=/path/to/com.zone OUT_DIR=./out_full ORIGIN=com. \
-  BOGI_WORKERS=$(nproc) BOGI_PARALLEL_SCAN=1 \
-  bash run_full.sh
-```
-
-Optional env: `BOGI_WORKERS`, `BOGI_PARALLEL_SCAN=1`, `BOGI_ZONE_SCAN`, `BOGI_JOIN_SCATTER`, `BOGI_RESUME=1`.
-
-## Shared reader library
-
-`libbogi23` / Zir memory-maps a BOGIP1 image and answers dig lookups via
-binary search over owner restart keys (no open-time learned accelerator).
-
-Default DNSSEC encode uses typed binary pool (`flags` bit `0x4`): pool
-payloads store wire-oriented binary (A/AAAA, SOA/MX integers, RRSIG
-times/signature, DS digest, DNSKEY key, NSEC3 next hash, etc.) and expand
-to presentation on dig. The reader stays nolearn (restart-key binary search
-only). Override with `BOGI_BINARY_POOL=0` is not wired yet — use an older
-commit for presentation-pool images. Dedicated helper:
-
-```bash
-PYTHONPATH=. python3 builder/encode_binary_zone.py \
-  --zone path/to/zone.gz --origin example. --out example.binary.bogi
-```
-NSEC3 *owner* hash labels remain in κ(ASCII+1) so lexicographic order is preserved.
-
-
-```bash
-make -C libbogi23
-# → libbogi23/build/libbogi23.so
-```
-
-## Product adapters
-
-| Product | Path | Notes |
-|---------|------|-------|
-| NSD 4.14 | `adapters/nsd/` | glue + hook README |
-| Knot 3.5 | `adapters/knot/` | glue + hook README |
-| Unbound 1.24 | `adapters/unbound/` | glue + hook README |
-| YADIFA 3.0.9 | `adapters/yadifa/` | glue + hook README |
-| CoreDNS | `adapters/coredns/` | `bogi` plugin |
-| BIND 9.20 | `adapters/bind/` | dyndb `bogi_zonedb.so` |
-
-Vendor trees are **not** vendored here — copy the glue files into a stock checkout and apply the documented hooks, then link `-lbogi23` (BIND module embeds its own reader).
-
-## Layout
-
-```
-builder/          # ZimDB encoder + C accelerators
-libbogi23/        # shared mmap reader / auth-answer API
-adapters/         # per-product glue
-ops/              # ZoneEdit API + container Apply backend
-ops_client/       # tkinter desktop GUI
-scripts/          # run_ops_gui helpers
-```
+不上传原始 CZDS/COM、数据库、性能原始大档案、服务器凭据或私有部署配置。

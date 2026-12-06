@@ -1,0 +1,16 @@
+.git
+**/__pycache__
+**/.run
+build
+work
+results
+datasets
+experiments/queryable_zone/native_zone
+experiments/queryable_zone/fingerprint_image
+experiments/queryable_zone/check_text_parity
+experiments/queryable_zone/reencode_image
+*.zim
+*.zgen
+*.state
+*.jnl
+*.bundle

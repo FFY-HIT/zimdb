@@ -1,0 +1,560 @@
+{
+  "scope": "Current active sources plus complete recorded experiment sources; third-party host trees and datasets are explicit external dependencies.",
+  "parent_snapshot": "4de0bd33ba97a95b4542d1e09ffaa5c740b8360b",
+  "removed_old_files": 318,
+  "core_manifest": "SOURCE_MANIFEST_20261206.json",
+  "adapter_manifest": "../adapters/zimcurrent/SOURCE_PROVENANCE.json",
+  "frozen_source_manifest": "../reproduction/frozen_controls/MANIFEST.json",
+  "collected_sources": [
+    {
+      "path": "experiments/queryable_zone/check_text_parity.cpp",
+      "source_snapshot_path": "experiments/queryable_zone/check_text_parity.cpp",
+      "source_sha256": "b76a6dbd9f8762c0b9ef7f1fff1a1e13a6defce3efcdbce0cab1081dc2064121",
+      "packaged_sha256": "b76a6dbd9f8762c0b9ef7f1fff1a1e13a6defce3efcdbce0cab1081dc2064121",
+      "bytes": 1337,
+      "packaging_change": false,
+      "role": "current standalone tool"
+    },
+    {
+      "path": "experiments/queryable_zone/fingerprint_image.cpp",
+      "source_snapshot_path": "experiments/queryable_zone/fingerprint_image.cpp",
+      "source_sha256": "e1d90b86032a34c57fb65c4b7ffbaecd532b32c51f36b30b7f19792ce0c9fdf7",
+      "packaged_sha256": "e1d90b86032a34c57fb65c4b7ffbaecd532b32c51f36b30b7f19792ce0c9fdf7",
+      "bytes": 2359,
+      "packaging_change": false,
+      "role": "current standalone tool"
+    },
+    {
+      "path": "experiments/queryable_zone/reencode_image.cpp",
+      "source_snapshot_path": "experiments/queryable_zone/reencode_image.cpp",
+      "source_sha256": "159e4cd76fc5b383180c12176fd87e5eb870f3d20915962d984a11dfbc409dbd",
+      "packaged_sha256": "159e4cd76fc5b383180c12176fd87e5eb870f3d20915962d984a11dfbc409dbd",
+      "bytes": 4117,
+      "packaging_change": false,
+      "role": "current standalone tool"
+    },
+    {
+      "path": "reproduction/adapters/axfr_source.go",
+      "source_snapshot_path": "reproduction/adapters/axfr_source.go",
+      "source_sha256": "15b1308260075af39037358fbdcb980fb6620788ccca29aa8ef7ca55ca1b3f07",
+      "packaged_sha256": "15b1308260075af39037358fbdcb980fb6620788ccca29aa8ef7ca55ca1b3f07",
+      "bytes": 4764,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/adapters/bench_cases.py",
+      "source_snapshot_path": "reproduction/adapters/bench_cases.py",
+      "source_sha256": "91556756de01b24ea83456d6dfb33acc97c98d11e3d995b30bb32891a903c444",
+      "packaged_sha256": "91556756de01b24ea83456d6dfb33acc97c98d11e3d995b30bb32891a903c444",
+      "bytes": 6926,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/adapters/bench_lib.py",
+      "source_snapshot_path": "reproduction/adapters/bench_lib.py",
+      "source_sha256": "7d8d13ae2f58de78e947b1e41c315981ca99c33b84a7e676aceb79374c4eafb5",
+      "packaged_sha256": "7d8d13ae2f58de78e947b1e41c315981ca99c33b84a7e676aceb79374c4eafb5",
+      "bytes": 6599,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/adapters/pdns_axfr_build.py",
+      "source_snapshot_path": "adapters/pdns_axfr_build.py",
+      "source_sha256": "0d365a09746759ae8e82aba391aa74f250036270af2a2a7d898800c77f56725c",
+      "packaged_sha256": "0d365a09746759ae8e82aba391aa74f250036270af2a2a7d898800c77f56725c",
+      "bytes": 8937,
+      "packaging_change": false,
+      "role": "required dependency found by source closure audit"
+    },
+    {
+      "path": "reproduction/adapters/rocks_native.go",
+      "source_snapshot_path": "reproduction/adapters/rocks_native.go",
+      "source_sha256": "8147740035326408a7a17805ba2c12139b9ba079e69b8cc66f2034283522bb15",
+      "packaged_sha256": "8147740035326408a7a17805ba2c12139b9ba079e69b8cc66f2034283522bb15",
+      "bytes": 18197,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/adapters/source_projection.go",
+      "source_snapshot_path": "reproduction/adapters/source_projection.go",
+      "source_sha256": "f331b51937e9dc5568974518882ae095d5607813a3271ae59fc655947100d9de",
+      "packaged_sha256": "f331b51937e9dc5568974518882ae095d5607813a3271ae59fc655947100d9de",
+      "bytes": 4199,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/adapters/volume_fingerprint.go",
+      "source_snapshot_path": "reproduction/adapters/volume_fingerprint.go",
+      "source_sha256": "137d97620a0bbe623c9e386368df0854db83636ec5f6a7e834e5739e76a0a4cb",
+      "packaged_sha256": "137d97620a0bbe623c9e386368df0854db83636ec5f6a7e834e5739e76a0a4cb",
+      "bytes": 3879,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/crud_stability_007/analyze_crud_007.py",
+      "source_snapshot_path": "reproduction/crud_stability_007/analyze_crud_007.py",
+      "source_sha256": "bd3c0825f1f1d1116b9f82e0d9153eebc2ab855e87ed3644259e03490050ee63",
+      "packaged_sha256": "bd3c0825f1f1d1116b9f82e0d9153eebc2ab855e87ed3644259e03490050ee63",
+      "bytes": 9797,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/crud_stability_007/campaign_007_C.py",
+      "source_snapshot_path": "reproduction/crud_stability_007/campaign_007_C.py",
+      "source_sha256": "17ccaeafc627576b1c27fe012fb23d4d1cf383a0a432444e3656f1f038ecc602",
+      "packaged_sha256": "17ccaeafc627576b1c27fe012fb23d4d1cf383a0a432444e3656f1f038ecc602",
+      "bytes": 10834,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/crud_stability_007/com_trace_007.cpp",
+      "source_snapshot_path": "reproduction/crud_stability_007/com_trace_007.cpp",
+      "source_sha256": "4d879662711027632a768c38620b09a3e74e528ad0490d9a50e542ca88c81e14",
+      "packaged_sha256": "4d879662711027632a768c38620b09a3e74e528ad0490d9a50e542ca88c81e14",
+      "bytes": 11486,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/crud_stability_007/generate_com_007.py",
+      "source_snapshot_path": "reproduction/crud_stability_007/generate_com_007.py",
+      "source_sha256": "0d3faac309622d26ab8520b2b3a9c53cc22ba58a02de212c35eeafe4168da38e",
+      "packaged_sha256": "0d3faac309622d26ab8520b2b3a9c53cc22ba58a02de212c35eeafe4168da38e",
+      "bytes": 3307,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/crud_stability_007/native_preflight_007.py",
+      "source_snapshot_path": "reproduction/crud_stability_007/native_preflight_007.py",
+      "source_sha256": "b26ba5d13800159b601449fe0f32941057107b7e700659cdce950c9df75f69ae",
+      "packaged_sha256": "b26ba5d13800159b601449fe0f32941057107b7e700659cdce950c9df75f69ae",
+      "bytes": 14422,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/crud_stability_007/prepare_rocks007.py",
+      "source_snapshot_path": "reproduction/crud_stability_007/prepare_rocks007.py",
+      "source_sha256": "8aae4fdc3d853b2e0743647f2ad80b9a89bf0f8b8f659666adec07312afc5056",
+      "packaged_sha256": "8aae4fdc3d853b2e0743647f2ad80b9a89bf0f8b8f659666adec07312afc5056",
+      "bytes": 3614,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/crud_stability_007/pressure_com_007.py",
+      "source_snapshot_path": "reproduction/crud_stability_007/pressure_com_007.py",
+      "source_sha256": "cc8f6ac122c5deeb66e3a117f02ed35db8fc1748161d39ef131d661bb16c3d72",
+      "packaged_sha256": "cc8f6ac122c5deeb66e3a117f02ed35db8fc1748161d39ef131d661bb16c3d72",
+      "bytes": 11445,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/crud_stability_007/rocks_campaign_007.py",
+      "source_snapshot_path": "reproduction/crud_stability_007/rocks_campaign_007.py",
+      "source_sha256": "8a852129ec921183f5bcf1bdf6b5a6c3f23aee497347abe33f5de4c56a09c757",
+      "packaged_sha256": "8a852129ec921183f5bcf1bdf6b5a6c3f23aee497347abe33f5de4c56a09c757",
+      "bytes": 11913,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/crud_stability_007/rocks_capacity_pilot_007.py",
+      "source_snapshot_path": "reproduction/crud_stability_007/rocks_capacity_pilot_007.py",
+      "source_sha256": "b0c1db2879da20d09abb331a821d525c8633d58692aefaac1fd1679cb4fd2365",
+      "packaged_sha256": "b0c1db2879da20d09abb331a821d525c8633d58692aefaac1fd1679cb4fd2365",
+      "bytes": 5947,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/crud_stability_007/rocks_durable007.go",
+      "source_snapshot_path": "reproduction/crud_stability_007/rocks_durable007.go",
+      "source_sha256": "eed05aede0275c18cf5290ea43ac536fe68e32cb51c36e1bbdd242f266862a12",
+      "packaged_sha256": "eed05aede0275c18cf5290ea43ac536fe68e32cb51c36e1bbdd242f266862a12",
+      "bytes": 667,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/crud_stability_007/rocks_native_parent.go",
+      "source_snapshot_path": "crud_stability_007/evidence_current/rocks_native_parent.go",
+      "source_sha256": "8147740035326408a7a17805ba2c12139b9ba079e69b8cc66f2034283522bb15",
+      "packaged_sha256": "8147740035326408a7a17805ba2c12139b9ba079e69b8cc66f2034283522bb15",
+      "bytes": 18197,
+      "packaging_change": false,
+      "role": "required dependency found by source closure audit"
+    },
+    {
+      "path": "reproduction/crud_stability_007/rocks_update007.go",
+      "source_snapshot_path": "reproduction/crud_stability_007/rocks_update007.go",
+      "source_sha256": "ae5170851835c2de9322e2456dc733b93e49e11fa474114d8967906211b7d819",
+      "packaged_sha256": "ae5170851835c2de9322e2456dc733b93e49e11fa474114d8967906211b7d819",
+      "bytes": 3969,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/crud_stability_007/verify_007.py",
+      "source_snapshot_path": "reproduction/crud_stability_007/verify_007.py",
+      "source_sha256": "f50f556bcf5f96e318cd11a61ae99f4831e1de16f777baea324e1fd014f00a7f",
+      "packaged_sha256": "f50f556bcf5f96e318cd11a61ae99f4831e1de16f777baea324e1fd014f00a7f",
+      "bytes": 10297,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/crud_stability_007/verify_campaign_007.py",
+      "source_snapshot_path": "reproduction/crud_stability_007/verify_campaign_007.py",
+      "source_sha256": "ba3d9b6f682c1109aac8aa0308844c59e70a3fd323aec27eac8dfc9c2eb457d9",
+      "packaged_sha256": "ba3d9b6f682c1109aac8aa0308844c59e70a3fd323aec27eac8dfc9c2eb457d9",
+      "bytes": 2965,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/crud_stability_007/write_crud_report_007.py",
+      "source_snapshot_path": "reproduction/crud_stability_007/write_crud_report_007.py",
+      "source_sha256": "0696097c0520e76eadb8013377cde07eb4cbdb9a017a29cd53a48e7ba0fb31e2",
+      "packaged_sha256": "0696097c0520e76eadb8013377cde07eb4cbdb9a017a29cd53a48e7ba0fb31e2",
+      "bytes": 18169,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/frozen_controls/crud_stability_007/source007_C.tar.gz",
+      "source_snapshot_path": "reproduction/frozen_controls/crud_stability_007/source007_C.tar.gz",
+      "source_sha256": "7ab5f0cea915cd1db959f7cd59f9efc3eccabda98a8369609ff6bc96ff83ff09",
+      "packaged_sha256": "7ab5f0cea915cd1db959f7cd59f9efc3eccabda98a8369609ff6bc96ff83ff09",
+      "bytes": 134604,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/frozen_controls/rule_loader_006/source006_F4.tar.gz",
+      "source_snapshot_path": "reproduction/frozen_controls/rule_loader_006/source006_F4.tar.gz",
+      "source_sha256": "eeb1c5c1986f150d85b1c2b93fcffb4abc7fb48190514d6edabc7db4a84eb801",
+      "packaged_sha256": "eeb1c5c1986f150d85b1c2b93fcffb4abc7fb48190514d6edabc7db4a84eb801",
+      "bytes": 128460,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/frozen_controls/rule_loader_006/source006_F5_STAGED.tar.gz",
+      "source_snapshot_path": "reproduction/frozen_controls/rule_loader_006/source006_F5_STAGED.tar.gz",
+      "source_sha256": "e1de439ef347fa5a261a810ef22b5f29808adc6db77dc0c957cd1233730c7d95",
+      "packaged_sha256": "e1de439ef347fa5a261a810ef22b5f29808adc6db77dc0c957cd1233730c7d95",
+      "bytes": 129131,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/frozen_controls/rule_loader_006/source006_F6a_STAGED.tar.gz",
+      "source_snapshot_path": "reproduction/frozen_controls/rule_loader_006/source006_F6a_STAGED.tar.gz",
+      "source_sha256": "c860f596a0124a720599fe0b8371fcf521bdd7d5522dae6b32e14f8c3efc11f9",
+      "packaged_sha256": "c860f596a0124a720599fe0b8371fcf521bdd7d5522dae6b32e14f8c3efc11f9",
+      "bytes": 131763,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/frozen_controls/rule_loader_006/source006_F6b_STAGED.tar.gz",
+      "source_snapshot_path": "reproduction/frozen_controls/rule_loader_006/source006_F6b_STAGED.tar.gz",
+      "source_sha256": "cd75092738bc53a9f27dc837b7b38dd9a19d4e4b3b8e817797d6b545f1355b45",
+      "packaged_sha256": "cd75092738bc53a9f27dc837b7b38dd9a19d4e4b3b8e817797d6b545f1355b45",
+      "bytes": 132278,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/full_native_009/bind_native_009.py",
+      "source_snapshot_path": "reproduction/full_native_009/bind_native_009.py",
+      "source_sha256": "43deaaa9e54d3795101a5192a4fc48fdc2a5d9c0ae98917095ad42d1792f1e24",
+      "packaged_sha256": "43deaaa9e54d3795101a5192a4fc48fdc2a5d9c0ae98917095ad42d1792f1e24",
+      "bytes": 12429,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/full_native_009/formal_010/build_comparison_010.py",
+      "source_snapshot_path": "reproduction/native_formal_010/build_comparison_010.py",
+      "source_sha256": "99c0e6f5b653efc0b7de4ce499b082f18568ec09e7d01c8d71e0b1e237c21c86",
+      "packaged_sha256": "99c0e6f5b653efc0b7de4ce499b082f18568ec09e7d01c8d71e0b1e237c21c86",
+      "bytes": 6182,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/full_native_009/formal_010/fixture_gate_010_v2.py",
+      "source_snapshot_path": "reproduction/native_formal_010/fixture_gate_010_v2.py",
+      "source_sha256": "887f3a819f7cb3a28307ed162c7a84befb43a05fe5500e31d708bcace1d54d5b",
+      "packaged_sha256": "887f3a819f7cb3a28307ed162c7a84befb43a05fe5500e31d708bcace1d54d5b",
+      "bytes": 1752,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/full_native_009/formal_010/formal_queue_010_v2.py",
+      "source_snapshot_path": "reproduction/native_formal_010/formal_queue_010_v2.py",
+      "source_sha256": "85dd4225eec95fd32440d3993c0c2cc715199be252136ca1cf4faca8ac77234d",
+      "packaged_sha256": "85dd4225eec95fd32440d3993c0c2cc715199be252136ca1cf4faca8ac77234d",
+      "bytes": 7303,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/full_native_009/formal_010/hardening_selftest_010_v2.py",
+      "source_snapshot_path": "reproduction/native_formal_010/hardening_selftest_010_v2.py",
+      "source_sha256": "a544b366b34525172846ee07bc307bfe55295ede18f3fa8c612018cae53e5ac2",
+      "packaged_sha256": "a544b366b34525172846ee07bc307bfe55295ede18f3fa8c612018cae53e5ac2",
+      "bytes": 3466,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/full_native_009/formal_010/native_formal_010_v2.py",
+      "source_snapshot_path": "reproduction/native_formal_010/native_formal_010_v2.py",
+      "source_sha256": "598aa3e9bb300304293c678f23c8c84306d4d7124632c672d36820f5d0ccdecf",
+      "packaged_sha256": "598aa3e9bb300304293c678f23c8c84306d4d7124632c672d36820f5d0ccdecf",
+      "bytes": 20024,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/full_native_009/formal_010/retention_010_v2.py",
+      "source_snapshot_path": "reproduction/native_formal_010/retention_010_v2.py",
+      "source_sha256": "9c13047966d92e10263a8d9a555b14161abe0ceef34ead086edafe5eed02d741",
+      "packaged_sha256": "9c13047966d92e10263a8d9a555b14161abe0ceef34ead086edafe5eed02d741",
+      "bytes": 7729,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/full_native_009/pdns_native_009.py",
+      "source_snapshot_path": "reproduction/full_native_009/pdns_native_009.py",
+      "source_sha256": "8b0ebcbb677e97208192f6d96c93aed769ba9c7cbeb207221b529db3e17a045b",
+      "packaged_sha256": "8b0ebcbb677e97208192f6d96c93aed769ba9c7cbeb207221b529db3e17a045b",
+      "bytes": 13862,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/go_tools/go.mod",
+      "source_snapshot_path": "reproduction/go_tools/go.mod",
+      "source_sha256": "864d323e116a8e45512a33cb20e9dd68c6ea814033460724fcb42273ae45b527",
+      "packaged_sha256": "864d323e116a8e45512a33cb20e9dd68c6ea814033460724fcb42273ae45b527",
+      "bytes": 79,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/go_tools/go.sum",
+      "source_snapshot_path": "reproduction/go_tools/go.sum",
+      "source_sha256": "d9bc5c79882ce7d4d7838ac6eb613b2bb27a05ece981f9360d20cf0a77b11dda",
+      "packaged_sha256": "d9bc5c79882ce7d4d7838ac6eb613b2bb27a05ece981f9360d20cf0a77b11dda",
+      "bytes": 467,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/native_interface_fix_008/certify_native_008.py",
+      "source_snapshot_path": "native_interface_fix_008/certify_native_008.py",
+      "source_sha256": "0215e7268741c3812fdb5bf761ae92420d1317ddaea6b16639f0bf9193afe55c",
+      "packaged_sha256": "0215e7268741c3812fdb5bf761ae92420d1317ddaea6b16639f0bf9193afe55c",
+      "bytes": 4239,
+      "packaging_change": false,
+      "role": "required dependency found by source closure audit"
+    },
+    {
+      "path": "reproduction/native_interface_fix_008/native_fixes_008.py",
+      "source_snapshot_path": "reproduction/native_interface_fix_008/native_fixes_008.py",
+      "source_sha256": "312811653c6d108ea7984106396a85bd9bc1d74e8fb7702468f41b7fd8186a1b",
+      "packaged_sha256": "312811653c6d108ea7984106396a85bd9bc1d74e8fb7702468f41b7fd8186a1b",
+      "bytes": 20269,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/check_F6b_on_delivered_COM.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/check_F6b_on_delivered_COM.py",
+      "source_sha256": "c6b5d260656a58611ed66cb84aaab15000eed809946efc20d4159d597d6b7a3b",
+      "packaged_sha256": "c6b5d260656a58611ed66cb84aaab15000eed809946efc20d4159d597d6b7a3b",
+      "bytes": 4407,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/check_context_fallback.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/check_context_fallback.py",
+      "source_sha256": "dd7724f3b66bb56c5b79367232491a721f52791b1ce5d19c8da2306d6cb04939",
+      "packaged_sha256": "dd7724f3b66bb56c5b79367232491a721f52791b1ce5d19c8da2306d6cb04939",
+      "bytes": 3149,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/check_fallback_alias_closure.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/check_fallback_alias_closure.py",
+      "source_sha256": "5130d7bce9ac34a9aeffc5f6409e2e459c86c7a129c68def00c89c5bcbdf32fa",
+      "packaged_sha256": "5130d7bce9ac34a9aeffc5f6409e2e459c86c7a129c68def00c89c5bcbdf32fa",
+      "bytes": 2604,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/check_native_alias.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/check_native_alias.py",
+      "source_sha256": "d2678342bee82ee74759262c635d5118122f993fa868f615b945d9596f4e025e",
+      "packaged_sha256": "d2678342bee82ee74759262c635d5118122f993fa868f615b945d9596f4e025e",
+      "bytes": 5409,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/check_native_kernel.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/check_native_kernel.py",
+      "source_sha256": "0f6677b5d3eea2487fbcd0cb3792940e6e219f776076b799a14a160201b26b74",
+      "packaged_sha256": "0f6677b5d3eea2487fbcd0cb3792940e6e219f776076b799a14a160201b26b74",
+      "bytes": 5613,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/pdns_axfr_build_006.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/pdns_axfr_build_006.py",
+      "source_sha256": "6377eee3518c28b3f8b6719e8a3ab71e0f2b4c6c006c3812789b2473834a2b65",
+      "packaged_sha256": "6377eee3518c28b3f8b6719e8a3ab71e0f2b4c6c006c3812789b2473834a2b65",
+      "bytes": 8971,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/retention_delta006.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/retention_delta006.py",
+      "source_sha256": "f3391d076ab902caf0e20c01537518193a6017aa781adf4d9a7822ac717201b5",
+      "packaged_sha256": "f3391d076ab902caf0e20c01537518193a6017aa781adf4d9a7822ac717201b5",
+      "bytes": 16986,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/run_fixed_raw_r2.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/run_fixed_raw_r2.py",
+      "source_sha256": "394f8b7dedb67b956a4b573b0eda179ff9f42a9bc56c38bd618977bdc73f3b0c",
+      "packaged_sha256": "394f8b7dedb67b956a4b573b0eda179ff9f42a9bc56c38bd618977bdc73f3b0c",
+      "bytes": 2341,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/run_fixed_raw_r3.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/run_fixed_raw_r3.py",
+      "source_sha256": "9c0ef6c1bcff7f98c5642b949ce7694a47aa474bf0752710fb0113556a3d4137",
+      "packaged_sha256": "9c0ef6c1bcff7f98c5642b949ce7694a47aa474bf0752710fb0113556a3d4137",
+      "bytes": 7081,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/run_raw_campaign_resume_safe.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/run_raw_campaign_resume_safe.py",
+      "source_sha256": "f09199eda0aaa2dd0ab8d30af15f02b365e24dfb3633bed5857e6c7da9ac90dc",
+      "packaged_sha256": "66a15705f61156475b9ad75de07308e43a8995b9b35aa122bccf4489706313db",
+      "bytes": 15514,
+      "packaging_change": true,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/run_rule_ablation_F6b_matched.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/run_rule_ablation_F6b_matched.py",
+      "source_sha256": "50b13fdb9dee2f512d94decff51322e80c8dca4541989e12406af45815bbfb86",
+      "packaged_sha256": "50b13fdb9dee2f512d94decff51322e80c8dca4541989e12406af45815bbfb86",
+      "bytes": 8487,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/test_F6b_context_edges.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/test_F6b_context_edges.py",
+      "source_sha256": "11139574e72cf30cdb2eca5f523d5a16e31cb942da3e37fe67bb8072e10164fc",
+      "packaged_sha256": "11139574e72cf30cdb2eca5f523d5a16e31cb942da3e37fe67bb8072e10164fc",
+      "bytes": 4216,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/test_F6b_pool.cpp",
+      "source_snapshot_path": "reproduction/rule_loader_006/test_F6b_pool.cpp",
+      "source_sha256": "a4109582f96d18b51e7b1ddfaadc2ae69b2e205bb32f8a62154e08b0fc105741",
+      "packaged_sha256": "a4109582f96d18b51e7b1ddfaadc2ae69b2e205bb32f8a62154e08b0fc105741",
+      "bytes": 4312,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/test_cloud_F6b_word_equations.cpp",
+      "source_snapshot_path": "reproduction/rule_loader_006/test_cloud_F6b_word_equations.cpp",
+      "source_sha256": "e99be78f9fa4860d7d31ac82a59ec607d72b7110653042f7b7704962eeeff300",
+      "packaged_sha256": "e99be78f9fa4860d7d31ac82a59ec607d72b7110653042f7b7704962eeeff300",
+      "bytes": 2516,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/test_local_F6b_cache_edges.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/test_local_F6b_cache_edges.py",
+      "source_sha256": "77950db36a6a0db053233269d147c2c6888fdd816a32792678dd98272b045c00",
+      "packaged_sha256": "77950db36a6a0db053233269d147c2c6888fdd816a32792678dd98272b045c00",
+      "bytes": 4073,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/test_local_staged_F6b.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/test_local_staged_F6b.py",
+      "source_sha256": "8059dcfba3b441dde6c73859a12502892a1c34579b87b4ab67e29d56b8e99f45",
+      "packaged_sha256": "8059dcfba3b441dde6c73859a12502892a1c34579b87b4ab67e29d56b8e99f45",
+      "bytes": 6477,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/verify_delivered_com_integration_local.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/verify_delivered_com_integration_local.py",
+      "source_sha256": "bc44845e0d64d1cedb91d69f85ec9b50b0ebb04b007d4bf08a03dcb5561e616d",
+      "packaged_sha256": "bc44845e0d64d1cedb91d69f85ec9b50b0ebb04b007d4bf08a03dcb5561e616d",
+      "bytes": 3238,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/verify_full_F6b_export_local.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/verify_full_F6b_export_local.py",
+      "source_sha256": "27ff54f72d0f30b25fd8df45a9116e20b5c989536396f01a5a1933649ffdc0c5",
+      "packaged_sha256": "27ff54f72d0f30b25fd8df45a9116e20b5c989536396f01a5a1933649ffdc0c5",
+      "bytes": 4457,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    },
+    {
+      "path": "reproduction/rule_loader_006/verify_raw006_complete_local.py",
+      "source_snapshot_path": "reproduction/rule_loader_006/verify_raw006_complete_local.py",
+      "source_sha256": "160a07e0b99a3b0f609f6eda04c8d1c9236e8d661b2b02bda50da4a41bc64370",
+      "packaged_sha256": "160a07e0b99a3b0f609f6eda04c8d1c9236e8d661b2b02bda50da4a41bc64370",
+      "bytes": 11166,
+      "packaging_change": false,
+      "role": "current recorded experiment source or required frozen control"
+    }
+  ],
+  "packaging_note": "Only the RAW receipt host label is parameterized; original frozen code archives and core/adapter identities remain preserved."
+}

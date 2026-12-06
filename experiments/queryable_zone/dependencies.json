@@ -6,8 +6,10 @@
     "build": "Build its static build/libzone.a; pass SIMDZONE_DIR to the native Makefile. The generic ldns parser build does not require this dependency."
   },
   "serving": {
+    "current_adapters": "../../adapters/zimcurrent/README.md",
+    "DNSrocks_upstream_commit": "4398be9512711203b8d83f8d79af578f2c46eb3f",
     "Go": "1.26.x",
     "RocksDB": "9.11.2",
-    "qualified_control": "../../adapters/dnsrocks/UPSTREAM.json"
+    "historical_legacy_control": "Removed from the active tree; available at Git commit acc9966c34303be6733af68544edc8168b5ed727."
   }
 }
